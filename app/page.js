@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { ArrowRight, Calculator, ShieldCheck, Sparkles, Route, Check, MapPin } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession, homeFor } from "@/lib/auth";
@@ -6,6 +7,7 @@ import { loadClinics } from "@/lib/clinics";
 import { COUNTRIES } from "@/lib/data";
 import { Stars } from "@/components/bits";
 import LandingExperience from "@/components/LandingExperience";
+import { opening } from "@/config/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { DotPattern } from "@/components/backgrounds/dot-pattern";
 import { GridPattern } from "@/components/backgrounds/grid-pattern";
@@ -39,8 +41,12 @@ export default async function Home() {
     if (user) dashboard = { href: homeFor(profile?.role) };
   } catch {}
 
+  // The intro plays once per browser session, and never for signed-in users.
+  const introSeen = (await cookies()).get(opening.seenCookie)?.value === "1";
+  const intro = !introSeen && !dashboard;
+
   return (
-    <LandingExperience dashboard={dashboard}>
+    <LandingExperience intro={intro} dashboard={dashboard}>
       {/* ── How it works ─────────────────────────────────────────── */}
       <section id="how" className="relative overflow-hidden bg-ivory py-24 md:py-32">
         <DotPattern fade="radial" gap={24} size={1.4} />

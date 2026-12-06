@@ -18,16 +18,20 @@ export default function CinematicStory() {
   const root = useRef(null);
   useStoryTimeline(root);
 
+  // The outer div stays put: GSAP moves the pinned <section> into a pin-spacer,
+  // so React must only ever remove this wrapper, never the section itself.
   return (
-    <section ref={root} className={s.story} aria-label="Why Global Smile exists">
-      <div className={s.stage}>
-        <IntroScene />
-        <ResearchScene />
-        <ProblemsScene />
-        <NextStepsScene />
-        <StatementScene />
-        <SolutionScene />
-      </div>
-    </section>
+    <div>
+      <section ref={root} className={s.story} aria-label="Why Global Smile exists">
+        <div className={s.stage}>
+          <IntroScene />
+          <ResearchScene />
+          <ProblemsScene />
+          <NextStepsScene />
+          <StatementScene />
+          <SolutionScene />
+        </div>
+      </section>
+    </div>
   );
 }

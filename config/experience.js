@@ -38,6 +38,8 @@ export const images = {
 export const opening = {
   speed: 1,
   scrollCue: 'Scroll to reach the main page',
+  /** Session cookie (no expiry): the intro plays once per browser session. */
+  seenCookie: 'gs_intro_seen',
 };
 
 /* ── The pinned scroll story ─────────────────────────────────────────── */

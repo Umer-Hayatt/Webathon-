@@ -281,3 +281,36 @@
     font-size: 14.5px;
   }
 }
+
+/* ── Static mode: the hero as a plain page top (intro already seen) ── */
+.static {
+  position: relative;
+  min-height: 100svh;
+  visibility: visible;
+  animation: heroIn 0.9s var(--ease-story) both;
+}
+.static .ring {
+  visibility: visible;
+}
+.static .frame {
+  clip-path: inset(0 round 28px);
+}
+@keyframes heroIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (max-width: 900px) {
+  .static {
+    height: 100svh;
+  }
+  .static .frame {
+    clip-path: inset(0 round 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .static {
+    animation: none;
+  }
+}

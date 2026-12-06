@@ -25,11 +25,13 @@ const Check = () => (
  * The Global Smile landing section. It is the last frame of the pinned
  * story (its entrance is choreographed by the story timeline through the
  * data-hero-* attributes) and stays in place once the story is done.
+ * With `isStatic` it renders on its own, fully shown, as the top of the
+ * main page for visitors who have already seen the intro (StaticHero).
  */
-export default function SolutionHero() {
+export default function SolutionHero({ isStatic = false }) {
   const last = hero.headline.length - 1;
   return (
-    <section className={h.hero} data-hero aria-labelledby="hero-title">
+    <section className={isStatic ? `${h.hero} ${h.static}` : h.hero} data-hero={isStatic ? undefined : ""} aria-labelledby="hero-title">
       <div className={h.copy}>
         <p className={h.eyebrow} data-hero-eyebrow>
           <span className={h.eyebrowDot} />
