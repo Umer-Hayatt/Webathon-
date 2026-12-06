@@ -39,13 +39,19 @@ export function PageTitle({ title, subtitle, children }) {
   );
 }
 
-export function Stat({ label, value, icon: Icon }) {
+export function Stat({ label, value, icon: Icon, i = 0 }) {
   return (
-    <div className="rounded-xl border bg-card p-5">
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
-        {label} {Icon && <Icon className="size-4" />}
+    <div className="gs-card p-5" style={{ "--i": i }}>
+      <span className="gs-card-deco" aria-hidden="true" />
+      <div className="flex items-center justify-between text-sm font-medium text-muted-foreground">
+        {label}
+        {Icon && (
+          <span className="grid size-9 place-items-center rounded-xl bg-teal-soft text-teal-deep">
+            <Icon className="size-4" />
+          </span>
+        )}
       </div>
-      <div className="mt-2 text-2xl font-semibold">{value}</div>
+      <div className="mt-3 text-3xl font-semibold tracking-tight text-navy">{value}</div>
     </div>
   );
 }
