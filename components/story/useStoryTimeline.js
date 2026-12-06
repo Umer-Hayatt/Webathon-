@@ -106,12 +106,36 @@ export function useStoryTimeline(rootRef) {
       buildHero(st, $, $$);
       st.set({}, {}, 1); // duration is exactly 1 = scroll progress
 
+      // Once the story has played to the end and the reader has scrolled past
+      // it, it is "retired": frozen on its final frame (the hero), unpinned,
+      // and its scroll distance removed. The page then behaves like a normal
+      // page starting at the hero, so scrolling up never replays the intro.
+      let pastEnd = false;
+      let retired = false;
+      const retire = () => {
+        if (retired || !pastEnd || st.progress() < 0.999) return;
+        retired = true;
+        const distance = trigger.end - trigger.start;
+        const y = Math.max(0, (store.lenis?.scroll ?? window.scrollY) - distance);
+        // stop the scrub, unpin (removes the spacer) but keep the timeline alive,
+        // then put it back on its final frame: unpinning resets it to 0
+        trigger.getTween()?.kill();
+        trigger.kill(undefined, true);
+        st.progress(1);
+        store.journeyTrigger = null;
+        setFlag('storyDone', true);
+        if (store.lenis) store.lenis.scrollTo(y, { immediate: true, force: true });
+        window.scrollTo(0, y);
+        ScrollTrigger.refresh();
+      };
+
       // tone under the navbar / scrollbar + the navbar's full menu
       st.eventCallback('onUpdate', () => {
         const p = store.progress;
         const tone = journey.tones.reduce((cur, [at, t]) => (p >= at ? t : cur), journey.tones[0][1]);
         setFlag('tone', tone);
         setFlag('revealed', p >= journey.revealAt);
+        retire();
       });
 
       const trigger = ScrollTrigger.create({
@@ -123,6 +147,13 @@ export function useStoryTimeline(rootRef) {
         scrub: window.matchMedia('(pointer: coarse)').matches ? 0.5 : 0.9,
         animation: st,
         invalidateOnRefresh: true,
+        onLeave: () => {
+          pastEnd = true;
+          retire();
+        },
+        onEnterBack: () => {
+          pastEnd = false;
+        },
       });
       store.journeyTrigger = trigger;
       setFlag('journeyReady', true);
@@ -135,7 +166,8 @@ export function useStoryTimeline(rootRef) {
     store.skip = () => {
       if (!store.openingDone) openTl?.progress(1);
       requestAnimationFrame(() => {
-        const end = store.journeyTrigger?.end ?? document.documentElement.scrollHeight;
+        if (!store.journeyTrigger) return; // story already retired
+        const end = store.journeyTrigger.end + 2; // just past the end, so onLeave fires and the story retires
         const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
         if (store.lenis) store.lenis.scrollTo(end, { duration: 3.2, easing: ease });
         else window.scrollTo({ top: end, behavior: 'smooth' });
@@ -168,6 +200,7 @@ export function useStoryTimeline(rootRef) {
       setFlag('journeyReady', false);
       setFlag('openingDone', false);
       setFlag('revealed', false);
+      setFlag('storyDone', false);
       setFlag('tone', 'dark');
       unlockScroll();
     };

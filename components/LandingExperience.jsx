@@ -19,6 +19,7 @@ import FilmGrain from './FilmGrain';
  */
 export default function LandingExperience({ dashboard = null, children }) {
   const journeyReady = useFlag('journeyReady');
+  const storyDone = useFlag('storyDone');
 
   useEffect(() => {
     const html = document.documentElement;
@@ -68,7 +69,8 @@ export default function LandingExperience({ dashboard = null, children }) {
       <div id="landing-sections" className="relative z-10">
         {children}
       </div>
-      <ScrollRail />
+      {/* the intro has no scrollbar; it appears once the story hands over to the main page */}
+      {storyDone && <ScrollRail />}
       <FilmGrain />
     </>
   );

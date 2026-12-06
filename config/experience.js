@@ -37,7 +37,7 @@ export const images = {
 /* ── Opening: plays once on load, then scrolling takes over ──────────── */
 export const opening = {
   speed: 1,
-  scrollCue: 'Scroll to continue',
+  scrollCue: 'Scroll to reach the main page',
 };
 
 /* ── The pinned scroll story ─────────────────────────────────────────── */
@@ -134,11 +134,8 @@ export const hero = {
   secondary: { label: 'Discover How It Works', href: '#how' },
   assurances: ['Transparent pricing', 'Trusted clinics', 'Guided journey'],
   image: images.hero,
-  // small cards floating over the photo
-  badges: [
-    { title: 'Treatment estimate', value: 'Every cost, upfront' },
-    { title: 'Your journey', value: 'Step 3 of 5 · Travel booked' },
-  ],
+  // small cards floating over the photo (removed by request; add { title, value } entries to bring them back)
+  badges: [],
 };
 
 export const nav = {
@@ -152,7 +149,6 @@ export const nav = {
   login: { label: 'Log in', href: '/login' },
   cta: { label: 'Get started', href: '/signup' },
   dashboardCta: { label: 'My dashboard' },
-  skip: 'Skip intro',
 };
 
 /** Brand palette (mirrored as CSS variables in globals.css). */

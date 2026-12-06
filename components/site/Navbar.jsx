@@ -12,8 +12,8 @@ import n from './navbar.module.css';
 const ease = [0.22, 1, 0.36, 1];
 
 /**
- * Fixed navbar of the landing page. During the story it shows only the logo
- * and "Skip intro"; once the landing section is reached the full menu
+ * Fixed navbar of the landing page. During the story it shows only the logo;
+ * once the landing section is reached the full menu
  * animates in. Its colour follows the tone of whatever is behind it, and it
  * gets a solid ivory bar once the page scrolls past the story.
  *
@@ -95,23 +95,7 @@ export default function Navbar({ dashboard = null }) {
               <span />
             </button>
           </motion.div>
-        ) : (
-          <motion.button
-            key="skip"
-            type="button"
-            className={n.skip}
-            onClick={() => store.skip?.()}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease }}
-          >
-            {nav.skip}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M12 5v14M6 13l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </motion.button>
-        )}
+        ) : null}
       </AnimatePresence>
 
       <AnimatePresence>
