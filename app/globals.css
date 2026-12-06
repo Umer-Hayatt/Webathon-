@@ -223,24 +223,58 @@ em[data-hl] {
   outline-color: var(--teal);
 }
 
-/* ── Log in / Create account panel ─────────────────────────────────── */
-@keyframes auth-kenburns {
-  from { transform: scale(1.04) translate3d(0, 0, 0); }
-  to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+/* ── Log in / Create account illustration (components/auth/CareIllustration) ── */
+.ill-float,
+.ill-sway,
+.ill-twinkle,
+.ill-breathe {
+  transform-box: fill-box;
 }
-.auth-kenburns {
-  animation: auth-kenburns 22s ease-in-out infinite alternate;
-  will-change: transform;
+@keyframes ill-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
-@keyframes auth-arcs {
-  to { transform: rotate(360deg); }
+.ill-float {
+  animation: ill-float 6s ease-in-out infinite;
 }
-.auth-arcs {
-  animation: auth-arcs 90s linear infinite;
+.ill-delay-1 { animation-delay: -2s; }
+.ill-delay-2 { animation-delay: -4s; }
+@keyframes ill-sway {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(3deg); }
+}
+.ill-sway {
+  transform-origin: 50% 100%;
+  animation: ill-sway 4.5s ease-in-out infinite alternate;
+}
+@keyframes ill-twinkle {
+  0%, 100% { transform: scale(0.6); opacity: 0.5; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+.ill-twinkle {
+  transform-origin: center;
+  animation: ill-twinkle 2.8s ease-in-out infinite;
+}
+@keyframes ill-dash {
+  to { stroke-dashoffset: -22; }
+}
+.ill-dash {
+  animation: ill-dash 1.6s linear infinite;
+}
+@keyframes ill-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+.ill-breathe {
+  transform-origin: center;
+  animation: ill-breathe 9s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .auth-kenburns,
-  .auth-arcs {
+  .ill-float,
+  .ill-sway,
+  .ill-twinkle,
+  .ill-dash,
+  .ill-breathe {
     animation: none;
   }
 }

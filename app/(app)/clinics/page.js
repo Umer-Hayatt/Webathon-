@@ -49,8 +49,8 @@ export default async function ClinicsPage({ searchParams }) {
     <div className="mx-auto max-w-6xl px-4 py-10">
       <PageTitle title="Find the right clinic" subtitle="Tell us what's wrong. We'll compare the full trip cost against getting it done at home." />
 
-      <form className="grid gap-4 rounded-2xl border bg-card p-5 md:grid-cols-4">
-        <div className="md:col-span-3">
+      <form className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2 lg:col-span-3">
           <span className="mb-1.5 block text-sm font-medium">What's the problem? <span className="font-normal text-muted-foreground">Type or speak, in Urdu or English</span></span>
           <VoiceTextarea name="problem" defaultValue={problem} rows={2} placeholder="e.g. نیچے والے دانت میں بہت درد ہے  ·  daant mein thanda pani lagta hai  ·  my front tooth is broken" />
         </div>
@@ -98,18 +98,18 @@ export default async function ClinicsPage({ searchParams }) {
           </select>
         </Field>
         {flags.length > 0 && (
-          <div className="md:col-span-4 flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <div className="sm:col-span-2 lg:col-span-4 flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             <span><b>This may be urgent ({flags.join(", ")}).</b> Please see the nearest dentist or hospital today. Don&apos;t wait for a long trip.</span>
           </div>
         )}
         {understood?.ai && (
-          <div className="md:col-span-4 flex items-start gap-2 rounded-lg bg-primary/10 p-3 text-sm">
+          <div className="sm:col-span-2 lg:col-span-4 flex items-start gap-2 rounded-lg bg-primary/10 p-3 text-sm">
             <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
             <span>{understood.summary} <b>Likely treatment: {treatment}.</b> {understood.advice && <span dir="auto" className="block">{understood.advice}</span>}</span>
           </div>
         )}
-        <div className="md:col-span-4 flex items-center justify-between gap-4">
+        <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             Recommended treatment: <b className="text-foreground">{treatment}</b>{" "}
             (<Link href={`/smile?treatment=${encodeURIComponent(treatment)}`} className="font-medium text-primary hover:underline">See what changes</Link>)
