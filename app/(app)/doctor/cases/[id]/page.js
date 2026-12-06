@@ -7,7 +7,9 @@ import { STAGE_LABEL, NEXT_ACTION_LABEL, AFTERCARE_STAGES, stageVariant } from "
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Flash, Timeline, Field, inputCls } from "@/components/bits";
-import { advanceCase } from "@/app/actions";
+import { advanceCase, saveBrief } from "@/app/actions";
+import { CareChat } from "@/components/care-chat";
+import { formatAppointment } from "@/lib/slots";
 import { AftercareComposer } from "./aftercare";
 
 export default async function DoctorCase({ params, searchParams }) {
@@ -16,7 +18,7 @@ export default async function DoctorCase({ params, searchParams }) {
   const { supabase } = await requireRole("doctor");
   const { data: c } = await supabase
     .from("cases")
-    .select("*, profiles!cases_patient_id_fkey(full_name, phone, email, home_country, city), case_events(*), messages(*)")
+    .select("*, profiles!cases_patient_id_fkey(full_name, phone, email, home_country, city), case_events(*), messages(*), chat_messages(*), clinics(country)")
     .eq("id", id).single();
   if (!c) notFound();
   const events = [...c.case_events].sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -31,7 +33,8 @@ export default async function DoctorCase({ params, searchParams }) {
       <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">{p.full_name || "Patient"}: {c.treatment}</h1>
-          <p className="text-muted-foreground">From {p.city ? `${p.city}, ` : ""}{c.home_country} · requested {new Date(c.created_at).toLocaleDateString("en-GB")}</p>
+          <p className="text-muted-foreground">From {c.trip?.from || p.city ? `${c.trip?.from || p.city}, ` : ""}{c.home_country} · requested {new Date(c.created_at).toLocaleDateString("en-GB")}</p>
+          {c.appointment_at && <p className="mt-1 font-medium">Appointment: {formatAppointment(c.appointment_at, c.clinics?.country)}{c.trip?.km ? ` · travelling ~${c.trip.km} km (${c.trip.people > 1 ? `with ${c.trip.people - 1} companion${c.trip.people > 2 ? "s" : ""}` : "alone"})` : ""}</p>}
         </div>
         <Badge variant={stageVariant(c.stage)} className="h-7 px-3 text-sm">{STAGE_LABEL[c.stage]}</Badge>
       </div>
@@ -60,6 +63,23 @@ export default async function DoctorCase({ params, searchParams }) {
               <p className="text-sm text-muted-foreground">Gemini writes a personalised message from the treatment and your notes. Review, edit, send.</p>
               <AftercareComposer caseId={c.id} phone={p.phone} />
             </section>
+          )}
+
+          {c.stage !== "declined" && (
+            <section className="rounded-2xl border bg-card p-6">
+              <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-primary" /> Brief the AI assistant</h2>
+              <p className="text-sm text-muted-foreground">What did you find and do? What is normal for this patient, and what should worry them? The AI answers the patient using only this and standard aftercare.</p>
+              <form action={saveBrief} className="mt-3 space-y-2">
+                <input type="hidden" name="case_id" value={c.id} />
+                <textarea name="brief" rows={3} defaultValue={c.doctor_brief || ""} className={`${inputCls} h-auto py-2`}
+                  placeholder="e.g. Lower left molar root canal, temporary filling. Mild pain 2–3 days is normal; Panadol if needed. Permanent crown on next visit." />
+                <Button type="submit" variant="outline" size="sm">Save briefing</Button>
+              </form>
+            </section>
+          )}
+
+          {c.stage !== "declined" && (
+            <CareChat role="doctor" caseId={c.id} messages={c.chat_messages} needsDoctor={c.needs_doctor} />
           )}
 
           <section className="rounded-2xl border bg-card p-6">

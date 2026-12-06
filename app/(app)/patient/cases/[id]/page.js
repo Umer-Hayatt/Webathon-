@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Flash, Timeline, Stars, Field, inputCls } from "@/components/bits";
 import { formatAppointment } from "@/lib/slots";
 import { submitReview } from "@/app/actions";
+import { CareChat } from "@/components/care-chat";
 
 export default async function PatientCase({ params, searchParams }) {
   const { id } = await params;
@@ -16,7 +17,7 @@ export default async function PatientCase({ params, searchParams }) {
   const { supabase } = await requireRole("patient");
   const { data: c } = await supabase
     .from("cases")
-    .select("*, clinics(id, name, city, country, phone, hygiene_badges, doctor_name), case_events(*), messages(*), reviews(*)")
+    .select("*, clinics(id, name, city, country, phone, hygiene_badges, doctor_name), case_events(*), messages(*), reviews(*), chat_messages(*)")
     .eq("id", id).single();
   if (!c) notFound();
   const events = [...c.case_events].sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -41,6 +42,10 @@ export default async function PatientCase({ params, searchParams }) {
             <h2 className="mb-6 font-semibold">Treatment timeline</h2>
             <Timeline stage={c.stage} events={events} />
           </section>
+
+          {c.stage !== "declined" && (
+            <CareChat role="patient" caseId={c.id} messages={c.chat_messages} needsDoctor={c.needs_doctor} doctorName={c.clinics?.doctor_name} />
+          )}
 
           <section className="rounded-2xl border bg-card p-6">
             <h2 className="flex items-center gap-2 font-semibold"><Mail className="size-4" /> Aftercare inbox</h2>

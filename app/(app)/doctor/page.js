@@ -70,7 +70,7 @@ export default async function DoctorHome({ searchParams }) {
             {!list.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No cases here yet.</td></tr>}
             {list.map((c) => (
               <tr key={c.id} className={cn("border-t", c.stage === "requested" && "bg-primary/5")}>
-                <td className="px-4 py-3 font-medium">{c.profiles?.full_name || "Patient"}</td>
+                <td className="px-4 py-3 font-medium">{c.profiles?.full_name || "Patient"}{c.needs_doctor && <span className="ml-2 rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive">Needs you</span>}</td>
                 <td className="px-4 py-3">{c.treatment}</td>
                 <td className="px-4 py-3">{c.appointment_at ? formatAppointment(c.appointment_at, clinic.country) : "—"}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.trip?.from ? `${c.trip.from}, ` : ""}{c.home_country}</td>

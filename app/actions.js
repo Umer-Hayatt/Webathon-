@@ -211,3 +211,62 @@ export async function setClinicStatus(formData) {
   revalidatePath("/admin");
   redirect("/admin");
 }
+
+// ---------- AI AFTERCARE CHAT ----------
+const chatPath = (role, id) => `/${role}/cases/${id}#chat`;
+
+export async function patientChat(formData) {
+  const { supabase, user } = await getSession();
+  const id = String(formData.get("case_id"));
+  const body = String(formData.get("body") || "").trim().slice(0, 2000);
+  if (!user || !body) redirect(chatPath("patient", id));
+  const { data: c } = await supabase
+    .from("cases").select("*, clinics(name, doctor_name), chat_messages(sender, body, created_at)").eq("id", id).single();
+  if (!c || c.patient_id !== user.id) redirect("/patient");
+
+  const flags = redFlags(body);
+  await supabase.from("chat_messages").insert({ case_id: id, sender: "patient", body, flagged: flags.length > 0 });
+
+  let reply, escalate = flags.length > 0;
+  if (escalate) {
+    reply = `⚠️ ${flags.join(", ")}: this needs your dentist, so I have alerted ${c.clinics?.doctor_name || "the clinic"} right now.\nآپ کے ڈاکٹر کو فوراً اطلاع دے دی گئی ہے۔\nIf you have trouble breathing or swallowing, or a high fever, go to the nearest hospital emergency now.`;
+  } else {
+    const history = [...(c.chat_messages || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const r = await aftercareReply({
+      treatment: c.treatment, clinicName: c.clinics?.name, doctorName: c.clinics?.doctor_name,
+      brief: c.doctor_brief, stage: c.stage, history, message: body,
+    });
+    reply = r.text;
+    escalate = r.escalate;
+  }
+  await supabase.from("chat_messages").insert({ case_id: id, sender: "ai", body: reply, flagged: escalate });
+  if (escalate) await supabase.rpc("set_needs_doctor", { p_case: id, p_value: true });
+  revalidatePath(`/patient/cases/${id}`);
+  redirect(chatPath("patient", id));
+}
+
+export async function alertDoctor(formData) {
+  const { supabase } = await getSession();
+  const id = String(formData.get("case_id"));
+  const { error } = await supabase.rpc("set_needs_doctor", { p_case: id, p_value: true });
+  if (!error) await supabase.from("chat_messages").insert({ case_id: id, sender: "patient", body: "🚨 I asked for my doctor to check on me.", flagged: true });
+  redirect(chatPath("patient", id));
+}
+
+export async function doctorChat(formData) {
+  const { supabase, user } = await getSession();
+  const id = String(formData.get("case_id"));
+  const body = String(formData.get("body") || "").trim().slice(0, 2000);
+  if (body) await supabase.from("chat_messages").insert({ case_id: id, sender: "doctor", body });
+  if (formData.get("resolve") === "1") await supabase.rpc("set_needs_doctor", { p_case: id, p_value: false });
+  revalidatePath(`/doctor/cases/${id}`);
+  redirect(chatPath("doctor", id));
+}
+
+export async function saveBrief(formData) {
+  const { supabase } = await getSession();
+  const id = String(formData.get("case_id"));
+  const { error } = await supabase.rpc("set_doctor_brief", { p_case: id, p_brief: String(formData.get("brief") || "").slice(0, 3000) });
+  if (error) back(`/doctor/cases/${id}`, error.message);
+  back(`/doctor/cases/${id}`, "The AI assistant is briefed.", "ok");
+}
