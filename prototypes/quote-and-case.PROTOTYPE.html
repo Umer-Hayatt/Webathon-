@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PROTOTYPE — Global Smile: quote & case lifecycle</title>
+<style>
+  :root { --accent:#0e7c86; --ink:#1d2327; --muted:#6b747a; --line:#e3e7ea; --bad:#b3261e; --good:#1b7a3d; }
+  * { box-sizing:border-box; }
+  body { font:15px/1.5 system-ui,Segoe UI,sans-serif; color:var(--ink); margin:0; background:#f7f9fa; }
+  main { max-width:1100px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { margin:0 0 4px; font-size:24px; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .tag { display:inline-block; background:#fff3cd; color:#7a5a00; font-size:12px; padding:2px 8px; border-radius:4px; margin-bottom:8px; }
+  .intro { color:var(--muted); max-width:780px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:20px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px; }
+  .full { grid-column:1/-1; }
+  label { font-size:13px; color:var(--muted); display:block; margin:6px 0 2px; }
+  select, input, textarea { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:100%; }
+  button { font:inherit; background:var(--accent); color:#fff; border:0; border-radius:6px; padding:7px 12px; cursor:pointer; margin:4px 4px 0 0; }
+  button.ghost { background:#fff; color:var(--accent); border:1px solid var(--accent); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; }
+  .stages { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .stage { padding:3px 10px; border-radius:20px; border:1px solid var(--line); font-size:13px; color:var(--muted); }
+  .stage.done { background:#e6f3f4; color:var(--accent); border-color:#bfe0e3; }
+  .stage.now { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .log { font-size:13px; max-height:220px; overflow:auto; }
+  .log div { padding:4px 0; border-bottom:1px dashed var(--line); }
+  .ok { color:var(--good); } .err { color:var(--bad); }
+  .changed { background:#fff8d6; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:10px; flex-wrap:wrap; }
+  .tabs button { background:none; color:var(--muted); border-radius:6px 6px 0 0; margin:0; }
+  .tabs button.active { color:var(--accent); border-bottom:2px solid var(--accent); }
+  .step-done { opacity:.45; }
+  .msg { white-space:pre-wrap; background:#f3f6f7; padding:8px; border-radius:6px; font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">PROTOTYPE: throwaway, not production</span>
+  <h1>Global Smile: quotes and case lifecycle</h1>
+  <p class="intro"><b>Question:</b> Do the price-comparison rules and the treatment-stage rules hold up on real cases?
+    Is the patient's quote <i>locked</i> when they book, even if the clinic changes its prices later? Can a case only move forward one stage at a time,
+    and only when that clinic's own doctor moves it? Is aftercare only available once treatment is done?
+    Everything stays in this page's memory; nothing is saved.</p>
+
+  <div class="grid">
+    <!-- CALCULATOR -->
+    <section class="card">
+      <h2>1 · Patient: compare clinics</h2>
+      <label>Treatment</label><select id="treatment"></select>
+      <label>Home country</label><select id="country"></select>
+      <div id="quotes" style="margin-top:10px"></div>
+    </section>
+
+    <!-- CLINIC PRICES -->
+    <section class="card">
+      <h2>Clinic prices (doctors can edit)</h2>
+      <div id="prices"></div>
+    </section>
+
+    <!-- CASES -->
+    <section class="card full">
+      <h2>2 · Cases (what the doctor and patient both see)</h2>
+      <label>Acting as</label>
+      <select id="actor" style="max-width:320px"></select>
+      <div id="cases" style="margin-top:10px"></div>
+    </section>
+
+    <!-- WALKTHROUGHS -->
+    <section class="card">
+      <h2>Guided walkthroughs</h2>
+      <div class="tabs" id="tabs"></div>
+      <div id="scenario"></div>
+    </section>
+
+    <!-- LOG -->
+    <section class="card">
+      <h2>What just happened</h2>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+/* ======================================================================
+   PURE LOGIC MODULE: no DOM below this line until "PAGE SHELL".
+   This block lifts into the real app (lib/quote.js, lib/cases.js).
+   ====================================================================== */
+const TREATMENTS = ["Dental Implant", "Veneers (per tooth)", "Braces", "Root Canal", "Teeth Whitening", "Crown"];
+const COUNTRIES = ["UK", "USA", "UAE", "Saudi Arabia", "Canada", "Australia"];
+
+// Home-country prices in USD (demo constants)
+const HOME_PRICES = {
+  "UK":           { "Dental Implant":3200, "Veneers (per tooth)":1100, "Braces":4500, "Root Canal":1000, "Teeth Whitening":600, "Crown":1200 },
+  "USA":          { "Dental Implant":4500, "Veneers (per tooth)":1500, "Braces":6000, "Root Canal":1400, "Teeth Whitening":700, "Crown":1500 },
+  "UAE":          { "Dental Implant":2800, "Veneers (per tooth)":1000, "Braces":4000, "Root Canal":900,  "Teeth Whitening":500, "Crown":1000 },
+  "Saudi Arabia": { "Dental Implant":2500, "Veneers (per tooth)":900,  "Braces":3500, "Root Canal":800,  "Teeth Whitening":450, "Crown":900  },
+  "Canada":       { "Dental Implant":3800, "Veneers (per tooth)":1300, "Braces":5500, "Root Canal":1200, "Teeth Whitening":650, "Crown":1300 },
+  "Australia":    { "Dental Implant":4000, "Veneers (per tooth)":1400, "Braces":6000, "Root Canal":1500, "Teeth Whitening":700, "Crown":1400 },
+};
+
+const STAGES = ["requested", "consultation", "treatment", "recovery", "follow_up", "completed"];
+const STAGE_LABEL = { requested:"Requested", consultation:"Consultation", treatment:"Treatment", recovery:"Recovery", follow_up:"Follow-up", completed:"Completed" };
+const AFTERCARE_STAGES = ["recovery", "follow_up"];
+
+/** quote({treatment, homeCountry, clinics}) -> sorted quote rows (best savings first) */
+function quote({ treatment, homeCountry, clinics }) {
+  const homeCost = HOME_PRICES[homeCountry]?.[treatment];
+  if (homeCost == null) return [];
+  return clinics
+    .filter(c => c.prices[treatment])
+    .map(c => {
+      const p = c.prices[treatment];
+      const clinicCost = p.price;
+      const travelCost = (c.flightFrom[homeCountry] ?? 0) + c.hotelPerNight * p.nights;
+      const totalCost = clinicCost + travelCost;
+      const savings = homeCost - totalCost;
+      return { clinicId:c.id, clinicName:c.name, city:c.city, homeCost, clinicCost, travelCost, totalCost,
+               savings, savingsPct: Math.round(savings / homeCost * 100) };
+    })
+    .sort((a, b) => b.savings - a.savings);
+}
+
+/** Reducer for the whole world: (state, action) -> { state, result } */
+function reduce(state, action) {
+  const s = structuredClone(state);
+  const fail = msg => ({ state, result:{ ok:false, msg } });
+  const actor = s.users[action.actorId];
+
+  switch (action.type) {
+    case "SET_PRICE": {
+      if (actor.role !== "doctor") return fail("Only a doctor can change prices.");
+      if (actor.clinicId !== action.clinicId) return fail(`${actor.name} can't edit another clinic's prices.`);
+      s.clinics[action.clinicId].prices[action.treatment].price = action.price;
+      return { state:s, result:{ ok:true, msg:`${s.clinics[action.clinicId].name}: ${action.treatment} is now $${action.price}.` } };
+    }
+    case "BOOK": {
+      if (actor.role !== "patient") return fail("Only a patient can book a consultation.");
+      const row = quote({ treatment:action.treatment, homeCountry:action.homeCountry, clinics:Object.values(s.clinics) })
+        .find(r => r.clinicId === action.clinicId);
+      if (!row) return fail("That clinic doesn't offer this treatment.");
+      const id = "C" + (Object.keys(s.cases).length + 1);
+      s.cases[id] = { id, patientId:actor.id, clinicId:action.clinicId, treatment:action.treatment,
+        homeCountry:action.homeCountry, snapshot:row, note:action.note || "", stage:"requested",
+        events:[{ stage:"requested", note:action.note || "Booked from calculator", by:actor.name }], messages:[] };
+      return { state:s, result:{ ok:true, msg:`${actor.name} booked case ${id} at ${row.clinicName}; quote locked at $${row.totalCost}.`, caseId:id } };
+    }
+    case "ADVANCE": {
+      const c = s.cases[action.caseId];
+      if (!c) return fail("No such case.");
+      if (actor.role !== "doctor") return fail("Patients can't move their own case.");
+      if (actor.clinicId !== c.clinicId) return fail(`${actor.name} works at a different clinic, so can't touch case ${c.id}.`);
+      const i = STAGES.indexOf(c.stage);
+      if (i === STAGES.length - 1) return fail(`Case ${c.id} is already completed.`);
+      c.stage = STAGES[i + 1];
+      c.events.push({ stage:c.stage, note:action.note || "", by:actor.name });
+      return { state:s, result:{ ok:true, msg:`Case ${c.id} → ${STAGE_LABEL[c.stage]}.` } };
+    }
+    case "SEND_AFTERCARE": {
+      const c = s.cases[action.caseId];
+      if (actor.role !== "doctor" || actor.clinicId !== c.clinicId) return fail("Only this clinic's doctor can send aftercare.");
+      if (!AFTERCARE_STAGES.includes(c.stage)) return fail(`Aftercare is only available in Recovery or Follow-up (case is at ${STAGE_LABEL[c.stage]}).`);
+      c.messages.push({ body:action.body, by:actor.name });
+      return { state:s, result:{ ok:true, msg:`Aftercare sent to the patient's inbox for case ${c.id}.` } };
+    }
+  }
+  return fail("Unknown action");
+}
+
+/** Template fallback used when Gemini is unavailable */
+function aftercareTemplate(c, patientName, clinicName) {
+  const notes = c.events.map(e => e.note).filter(Boolean).join("; ");
+  return `Hi ${patientName.split(" ")[0]}, here is your aftercare for your ${c.treatment} at ${clinicName}.
+Do: rinse gently with warm salt water twice a day; take prescribed medication on time.
+Avoid: very hot, hard or sticky food for 48 hours; smoking for at least 72 hours.
+When to contact us: bleeding that doesn't stop, swelling after day 3, or fever.
+Doctor's notes: ${notes || "none"}.
+This is general guidance; follow your dentist's specific instructions.`;
+}
+
+function initialState() {
+  return {
+    clinics: {
+      isb: { id:"isb", name:"SmileCraft Islamabad", city:"Islamabad", hotelPerNight:45, flightFrom:{ UK:750, USA:1200, UAE:280, "Saudi Arabia":320, Canada:1150, Australia:1100 },
+             prices:{ "Dental Implant":{price:650,nights:5}, "Veneers (per tooth)":{price:180,nights:4}, "Braces":{price:900,nights:3}, "Root Canal":{price:120,nights:2}, "Teeth Whitening":{price:90,nights:1}, "Crown":{price:200,nights:3} } },
+      lhr: { id:"lhr", name:"Lahore Dental Studio", city:"Lahore", hotelPerNight:35, flightFrom:{ UK:700, USA:1250, UAE:250, "Saudi Arabia":300, Canada:1200, Australia:1050 },
+             prices:{ "Dental Implant":{price:600,nights:6}, "Veneers (per tooth)":{price:160,nights:4}, "Braces":{price:850,nights:3}, "Root Canal":{price:100,nights:2}, "Teeth Whitening":{price:80,nights:1}, "Crown":{price:180,nights:3} } },
+      khi: { id:"khi", name:"Karachi Smile Clinic", city:"Karachi", hotelPerNight:55, flightFrom:{ UK:780, USA:1300, UAE:200, "Saudi Arabia":260, Canada:1250, Australia:1000 },
+             prices:{ "Dental Implant":{price:700,nights:5}, "Veneers (per tooth)":{price:200,nights:4}, "Braces":{price:950,nights:3}, "Root Canal":{price:130,nights:2}, "Teeth Whitening":{price:100,nights:1}, "Crown":{price:220,nights:3} } },
+    },
+    users: {
+      p1: { id:"p1", role:"patient", name:"Sarah Ahmed", homeCountry:"UK" },
+      d1: { id:"d1", role:"doctor", name:"Dr. Ali (SmileCraft Islamabad)", clinicId:"isb" },
+      d2: { id:"d2", role:"doctor", name:"Dr. Hina (Lahore Dental Studio)", clinicId:"lhr" },
+    },
+    cases: {},
+  };
+}
+
+/* ======================================================================
+   PAGE SHELL: throwaway. Calls into the module above, never the reverse.
+   ====================================================================== */
+let state = initialState();
+let lastChangedCase = null;
+const $ = id => document.getElementById(id);
+const money = n => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString();
+
+function dispatch(action) {
+  const { state:next, result } = reduce(state, { actorId:$("actor").value, ...action });
+  state = next;
+  lastChangedCase = result.caseId || action.caseId || null;
+  log(result);
+  render();
+  return result;
+}
+function log(r) {
+  const d = document.createElement("div");
+  d.className = r.ok ? "ok" : "err";
+  d.textContent = (r.ok ? "✓ " : "✗ Blocked: ") + r.msg;
+  $("log").prepend(d);
+}
+
+function renderQuotes() {
+  const rows = quote({ treatment:$("treatment").value, homeCountry:$("country").value, clinics:Object.values(state.clinics) });
+  if (!rows.length) { $("quotes").textContent = "No quotes."; return; }
+  $("quotes").innerHTML = `<p>Cost at home: <b>${money(rows[0].homeCost)}</b></p>
+    <table><tr><th>Clinic</th><th>Treatment</th><th>Travel</th><th>Total</th><th>You save</th><th></th></tr>
+    ${rows.map(r => `<tr><td>${r.clinicName}</td><td>${money(r.clinicCost)}</td><td>${money(r.travelCost)}</td>
+      <td><b>${money(r.totalCost)}</b></td><td class="${r.savings >= 0 ? "ok" : "err"}">${money(r.savings)} (${r.savingsPct}%)</td>
+      <td><button onclick="bookFromUI('${r.clinicId}')">Book</button></td></tr>`).join("")}</table>`;
+}
+function bookFromUI(clinicId) {
+  dispatch({ type:"BOOK", clinicId, treatment:$("treatment").value, homeCountry:$("country").value, note:"Booked from calculator" });
+}
+function renderPrices() {
+  const t = $("treatment").value;
+  $("prices").innerHTML = `<p style="color:var(--muted);font-size:13px">Showing <b>${t}</b>. Try changing a price <i>after</i> a booking: the booked case should keep its old number.</p>
+    <table><tr><th>Clinic</th><th>Price</th><th>Nights</th><th></th></tr>
+    ${Object.values(state.clinics).map(c => `<tr><td>${c.name}</td>
+      <td><input type="number" id="price-${c.id}" value="${c.prices[t].price}" style="width:90px"></td>
+      <td>${c.prices[t].nights}</td>
+      <td><button class="ghost" onclick="dispatch({type:'SET_PRICE',clinicId:'${c.id}',treatment:'${t}',price:+$('price-${c.id}').value})">Save</button></td></tr>`).join("")}</table>`;
+}
+function renderCases() {
+  const list = Object.values(state.cases);
+  if (!list.length) { $("cases").innerHTML = `<p style="color:var(--muted)">No cases yet. Book one from the calculator as the patient.</p>`; return; }
+  $("cases").innerHTML = list.map(c => {
+    const i = STAGES.indexOf(c.stage), clinic = state.clinics[c.clinicId], patient = state.users[c.patientId];
+    const live = quote({ treatment:c.treatment, homeCountry:c.homeCountry, clinics:[clinic] })[0];
+    return `<div class="card ${c.id === lastChangedCase ? "changed" : ""}" style="margin-bottom:10px">
+      <b>Case ${c.id}</b> · ${patient.name} (${c.homeCountry}) · ${c.treatment} at ${clinic.name}
+      <div class="stages">${STAGES.map((st, j) => `<span class="stage ${j < i ? "done" : j === i ? "now" : ""}">${STAGE_LABEL[st]}</span>`).join("")}</div>
+      <div style="font-size:13px">Locked quote: <b>${money(c.snapshot.totalCost)}</b>, saves ${money(c.snapshot.savings)}
+        · Clinic's price today would give ${money(live.totalCost)} ${live.totalCost !== c.snapshot.totalCost ? "<span class='err'>(different, so the patient keeps the locked one)</span>" : ""}</div>
+      <div style="font-size:13px;margin-top:6px">Timeline: ${c.events.map(e => `${STAGE_LABEL[e.stage]}${e.note ? ` “${e.note}”` : ""} <span style="color:var(--muted)">by ${e.by}</span>`).join(" → ")}</div>
+      <div style="margin-top:8px">
+        <input id="note-${c.id}" placeholder="Note for this stage (optional)" style="max-width:320px">
+        <button onclick="dispatch({type:'ADVANCE',caseId:'${c.id}',note:$('note-${c.id}').value})">Move to next stage</button>
+        <button class="ghost" onclick="sendAftercare('${c.id}')">Generate & send aftercare</button>
+      </div>
+      ${c.messages.map(m => `<div class="msg" style="margin-top:8px">📩 ${m.body}</div>
+        <a href="https://wa.me/?text=${encodeURIComponent(m.body)}" target="_blank" style="font-size:13px">Send via WhatsApp</a>`).join("")}
+    </div>`;
+  }).join("");
+}
+function sendAftercare(caseId) {
+  const c = state.cases[caseId];
+  dispatch({ type:"SEND_AFTERCARE", caseId, body:aftercareTemplate(c, state.users[c.patientId].name, state.clinics[c.clinicId].name) });
+}
+function render() { renderQuotes(); renderPrices(); renderCases(); }
+
+/* ---------- guided walkthroughs ---------- */
+const SCENARIOS = [
+  { name:"Happy path", desc:"Sarah from the UK compares implant prices, books Islamabad, and Dr. Ali takes her all the way to aftercare. Watch the stage pills move and the aftercare message appear.",
+    steps:[
+      ["Sarah opens the calculator (implant, UK)", () => { setActor("p1"); setSel("treatment","Dental Implant"); setSel("country","UK"); render(); }],
+      ["Sarah books SmileCraft Islamabad", () => bookFromUI("isb")],
+      ["Act as Dr. Ali, accept the case", () => { setActor("d1"); dispatch({type:"ADVANCE",caseId:"C1",note:"Consultation booked for Monday"}); }],
+      ["Dr. Ali: treatment done", () => dispatch({type:"ADVANCE",caseId:"C1",note:"Implant placed, lower left molar"})],
+      ["Dr. Ali: patient in recovery", () => dispatch({type:"ADVANCE",caseId:"C1",note:"Healing well, stitches out day 7"})],
+      ["Dr. Ali generates & sends aftercare", () => sendAftercare("C1")],
+    ]},
+  { name:"Price changes after booking", desc:"Sarah books, then the clinic raises its implant price. Her case should keep the quote she agreed to. Watch the 'Locked quote' line.",
+    steps:[
+      ["Sarah books Islamabad implant", () => { setActor("p1"); setSel("treatment","Dental Implant"); setSel("country","UK"); bookFromUI("isb"); }],
+      ["Dr. Ali raises the implant price to $1,200", () => { setActor("d1"); dispatch({type:"SET_PRICE",clinicId:"isb",treatment:"Dental Implant",price:1200}); }],
+      ["Dr. Hina tries to change Islamabad's price (should be blocked)", () => { setActor("d2"); dispatch({type:"SET_PRICE",clinicId:"isb",treatment:"Dental Implant",price:100}); }],
+    ]},
+  { name:"Things that should be blocked", desc:"Every step here should fail with a clear reason. If any step succeeds, the rules are wrong.",
+    steps:[
+      ["Sarah books Lahore braces", () => { setActor("p1"); setSel("treatment","Braces"); setSel("country","UK"); bookFromUI("lhr"); }],
+      ["Sarah tries to move her own case", () => dispatch({type:"ADVANCE",caseId:"C1"})],
+      ["Dr. Ali (wrong clinic) tries to accept it", () => { setActor("d1"); dispatch({type:"ADVANCE",caseId:"C1"}); }],
+      ["Dr. Hina sends aftercare too early", () => { setActor("d2"); sendAftercare("C1"); }],
+      ["A doctor tries to book a consultation", () => bookFromUI("lhr")],
+    ]},
+  { name:"Nearby country: are savings negative?", desc:"From the UAE, whitening is cheap at home and flights plus a hotel night cost more. The calculator should show negative savings honestly, not hide them.",
+    steps:[
+      ["Whitening from UAE", () => { setActor("p1"); setSel("treatment","Teeth Whitening"); setSel("country","UAE"); render(); }],
+      ["Compare: Implant from UAE", () => { setSel("treatment","Dental Implant"); render(); }],
+    ]},
+];
+let activeScenario = 0, stepIdx = 0;
+function setActor(id) { $("actor").value = id; }
+function setSel(id, v) { $(id).value = v; }
+function renderTabs() {
+  $("tabs").innerHTML = SCENARIOS.map((s, i) => `<button class="${i === activeScenario ? "active" : ""}" onclick="startScenario(${i})">${s.name}</button>`).join("");
+  const s = SCENARIOS[activeScenario];
+  $("scenario").innerHTML = `<p style="font-size:14px">${s.desc}</p>` + s.steps.map((st, i) =>
+    `<div class="${i < stepIdx ? "step-done" : ""}"><button ${i !== stepIdx ? "disabled style='opacity:.5'" : ""} onclick="runStep(${i})">${i + 1}. ${st[0]}</button></div>`).join("")
+    + `<button class="ghost" style="margin-top:10px" onclick="startScenario(${activeScenario})">Restart this scenario</button>`;
+}
+function startScenario(i) { activeScenario = i; stepIdx = 0; state = initialState(); lastChangedCase = null; $("log").innerHTML = ""; log({ok:true,msg:`Reset for “${SCENARIOS[i].name}”`}); render(); renderTabs(); }
+function runStep(i) { SCENARIOS[activeScenario].steps[i][1](); stepIdx = i + 1; renderTabs(); }
+
+/* ---------- boot ---------- */
+$("treatment").innerHTML = TREATMENTS.map(t => `<option>${t}</option>`).join("");
+$("country").innerHTML = COUNTRIES.map(c => `<option>${c}</option>`).join("");
+$("actor").innerHTML = Object.values(state.users).map(u => `<option value="${u.id}">${u.name}, ${u.role}</option>`).join("");
+$("treatment").onchange = render; $("country").onchange = render;
+startScenario(0);
+</script>
+</body>
+</html>
