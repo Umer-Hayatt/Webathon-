@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Calculator, ShieldCheck, Sparkles, Route, Check, MapPin } from "lucide-react";
+import { ArrowRight, Calculator, ShieldCheck, Sparkles, Route, Check, MapPin, MousePointerClick, SlidersHorizontal, Camera, Rotate3d } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession, homeFor } from "@/lib/auth";
 import { loadClinics } from "@/lib/clinics";
@@ -9,6 +9,7 @@ import LandingExperience from "@/components/LandingExperience";
 import { SiteFooter } from "@/components/site-footer";
 import { DotPattern } from "@/components/backgrounds/dot-pattern";
 import { GridPattern } from "@/components/backgrounds/grid-pattern";
+import { SmileCompare } from "@/components/smile-compare";
 
 const STEPS = [
   { icon: Calculator, title: "True cost calculator", text: "Your home price against treatment, flights and hotel, for every verified clinic." },
@@ -62,6 +63,67 @@ export default async function Home() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ── Smile preview ────────────────────────────────────────── */}
+      <section id="smile" className="relative overflow-hidden bg-navy-deep py-24 text-on-dark md:py-32">
+        <GridPattern
+          fade="radial"
+          squares={10}
+          color="color-mix(in oklab, var(--on-dark) 6%, transparent)"
+          accentColor="color-mix(in oklab, var(--teal) 22%, transparent)"
+        />
+        <div className="pointer-events-none absolute -left-40 top-10 size-[520px] rounded-full bg-[radial-gradient(circle,rgba(76,138,135,0.28),transparent_65%)]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-32 bottom-0 size-[480px] rounded-full bg-[radial-gradient(circle,rgba(200,169,107,0.2),transparent_65%)]" aria-hidden="true" />
+
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-4 lg:grid-cols-[1fr_1.1fr]">
+          <div>
+            <h2 className="text-3xl font-semibold leading-[1.08] md:text-[52px]">
+              See your new smile <span className="text-champagne">before you book.</span>
+            </h2>
+            <p className="mt-5 max-w-lg text-base leading-relaxed text-on-dark/75 md:text-lg">
+              Not sure what a veneer, an implant or braces will actually change? Smile preview shows you, on a 3D smile you can turn
+              in your hand, before you spend anything or book a flight.
+            </p>
+
+            <ol className="mt-9 space-y-4">
+              {[
+                { icon: MousePointerClick, title: "Pick a treatment", text: "Whitening, braces, implants, veneers, crowns, root canal, gum care or a full smile makeover." },
+                { icon: SlidersHorizontal, title: "Watch it change", text: "Press play or slide from before to after, and drag the smile to see it from every side." },
+                { icon: Camera, title: "Not sure? Snap a photo", text: "AI points out what it can see and the treatment that fits, in English or اردو. Your photo isn't saved." },
+              ].map(({ icon: Icon, title, text }, i) => (
+                <li key={title} className="group flex gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-sm transition duration-500 hover:border-champagne/40 hover:bg-white/[0.07]">
+                  <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-champagne/15 text-champagne transition duration-500 group-hover:scale-110 group-hover:bg-champagne group-hover:text-navy">
+                    <Icon className="size-5" />
+                    <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-teal text-[10px] font-bold text-white">{i + 1}</span>
+                  </span>
+                  <div>
+                    <div className="font-semibold">{title}</div>
+                    <p className="mt-0.5 text-sm leading-relaxed text-on-dark/70">{text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-9 flex flex-wrap items-center gap-4">
+              <Link href="/smile" className="group inline-flex h-12 items-center gap-2 rounded-full bg-champagne px-6 text-sm font-semibold text-navy shadow-[0_16px_34px_-14px_rgba(200,169,107,0.7)] transition hover:bg-champagne-soft">
+                Try Smile preview <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+              <span className="text-xs text-on-dark/55">Free · no account needed · illustration, not a diagnosis</span>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="absolute -inset-4 rounded-[40px] bg-[conic-gradient(from_180deg,rgba(76,138,135,0.35),rgba(200,169,107,0.35),rgba(76,138,135,0.35))] opacity-60 blur-2xl" aria-hidden="true" />
+            <div className="relative select-none overflow-hidden rounded-[32px] border border-white/15 bg-gradient-to-b from-[#f3eee4] to-[#e6f0ee] p-5 shadow-[0_40px_80px_-40px_rgba(0,0,0,0.6)] md:p-8">
+              <SmileCompare />
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs font-medium text-navy/70">
+                <span className="inline-flex items-center gap-1.5"><SlidersHorizontal className="size-3.5 text-teal" /> Drag to compare</span>
+                <span className="inline-flex items-center gap-1.5"><Rotate3d className="size-3.5 text-teal" /> In 3D on the Smile preview page</span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
