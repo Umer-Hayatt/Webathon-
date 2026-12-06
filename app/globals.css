@@ -8,7 +8,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -39,6 +38,21 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
+  /* brand colours as utilities: bg-navy, text-teal, border-champagne … */
+  --color-ivory: var(--ivory);
+  --color-warm-white: var(--warm-white);
+  --color-sand: var(--sand);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-soft: var(--navy-soft);
+  --color-teal: var(--teal);
+  --color-teal-deep: var(--teal-deep);
+  --color-teal-soft: var(--teal-soft);
+  --color-champagne: var(--champagne);
+  --color-champagne-soft: var(--champagne-soft);
+  --color-on-dark: var(--on-dark);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -48,83 +62,185 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Global Smile brand palette, mapped onto the shadcn tokens below */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.5 0.1 195);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --ivory: #f8f4ec;
+  --warm-white: #fdfbf7;
+  --sand: #efe8db;
+  --navy: #0f1d33;
+  --navy-deep: #0a1426;
+  --navy-soft: #3b4a60;
+  --teal: #4c8a87;
+  --teal-deep: #356e6b;
+  --teal-soft: #d6e6e3;
+  --champagne: #c8a96b;
+  --champagne-soft: #ecdfc4;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --ink: var(--navy);
+  --ink-muted: #56637a;
+  --on-dark: #fbf8f2;
+  --on-dark-muted: rgba(251, 248, 242, 0.72);
+  --font-display: var(--font-sans), system-ui, sans-serif;
+  --font-body: var(--font-sans), system-ui, sans-serif;
+  --nav-h: 84px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --shadow-soft: 0 30px 60px -30px rgba(15, 29, 51, 0.35), 0 12px 24px -16px rgba(15, 29, 51, 0.18);
+  --ease-story: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* shadcn tokens */
+  --background: var(--ivory);
+  --foreground: var(--navy);
+  --card: var(--warm-white);
+  --card-foreground: var(--navy);
+  --popover: var(--warm-white);
+  --popover-foreground: var(--navy);
+  --primary: var(--navy);
+  --primary-foreground: var(--warm-white);
+  --secondary: var(--sand);
+  --secondary-foreground: var(--navy);
+  --muted: #f1ebe0;
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--teal-soft);
+  --accent-foreground: var(--teal-deep);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: rgba(15, 29, 51, 0.1);
+  --input: rgba(15, 29, 51, 0.16);
+  --ring: var(--teal);
+  --chart-1: var(--teal);
+  --chart-2: var(--champagne);
+  --chart-3: var(--navy-soft);
+  --chart-4: var(--teal-deep);
+  --chart-5: var(--navy);
+  --radius: 0.75rem;
+  --sidebar: var(--warm-white);
+  --sidebar-foreground: var(--navy);
+  --sidebar-primary: var(--navy);
+  --sidebar-primary-foreground: var(--warm-white);
+  --sidebar-accent: var(--teal-soft);
+  --sidebar-accent-foreground: var(--teal-deep);
+  --sidebar-border: rgba(15, 29, 51, 0.1);
+  --sidebar-ring: var(--teal);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    background: var(--ivory);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.025em;
+  }
+}
+
+/* ── Landing story (pinned GSAP + Lenis experience) ─────────────────── */
+
+/* landing page only: the custom ScrollRail replaces the native scrollbar */
+html.has-story {
+  background: var(--navy-deep);
+  scrollbar-width: none;
+}
+html.has-story::-webkit-scrollbar,
+html.has-story body::-webkit-scrollbar {
+  display: none;
+}
+html.has-story body {
+  background: var(--navy-deep);
+  overflow-x: clip;
+}
+html.is-locked,
+html.is-locked body {
+  overflow: hidden;
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* highlighted phrases, animated through --hl (0 → 1) by the timelines */
+em[data-hl] {
+  --hl: 0;
+  font-style: normal;
+  color: color-mix(in oklab, currentColor, var(--hl-color, var(--champagne)) calc(var(--hl) * 100%));
+  background: linear-gradient(var(--hl-color, var(--champagne)), var(--hl-color, var(--champagne))) no-repeat 0 94% /
+    calc(var(--hl) * 100%) max(1px, 0.04em);
+  padding-right: 0.04em;
+}
+
+/* SplitText helpers */
+.word-mask {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* paper grain, barely there */
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 768px) {
+  :root {
+    --nav-h: 68px;
+  }
+}
+
+/* GridPattern: highlighted squares breathe slowly */
+@keyframes grid-square {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 1; }
+}
+.grid-square {
+  animation: grid-square 6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid-square { animation: none; }
+}
+
+:focus-visible {
+  outline-color: var(--teal);
+}
+
+/* ── Log in / Create account panel ─────────────────────────────────── */
+@keyframes auth-kenburns {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+}
+.auth-kenburns {
+  animation: auth-kenburns 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes auth-arcs {
+  to { transform: rotate(360deg); }
+}
+.auth-arcs {
+  animation: auth-arcs 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-kenburns,
+  .auth-arcs {
+    animation: none;
   }
 }
