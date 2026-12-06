@@ -3,6 +3,7 @@ import { COUNTRY_NAMES, TREATMENT_NAMES, HYGIENE_BADGES } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Flash, PageTitle, Field, inputCls } from "@/components/bits";
 import { saveClinic } from "@/app/actions";
+import { DAY_NAMES } from "@/lib/slots";
 
 export default async function ClinicProfile({ searchParams }) {
   const sp = await searchParams;
@@ -34,6 +35,27 @@ export default async function ClinicProfile({ searchParams }) {
           <div className="md:col-span-2">
             <Field label="About the clinic"><textarea name="description" rows={3} defaultValue={clinic?.description} className={`${inputCls} h-auto py-2`} /></Field>
           </div>
+        </section>
+
+        <section className="grid gap-4 rounded-2xl border bg-card p-6 md:grid-cols-3">
+          <div className="md:col-span-3">
+            <h2 className="font-semibold">Working hours</h2>
+            <p className="text-sm text-muted-foreground">Patients can only book free slots inside these hours.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 md:col-span-3">
+            {DAY_NAMES.map((d, i) => (
+              <label key={d} className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+                <input type="checkbox" name="working_days" value={i} defaultChecked={(clinic?.working_days || [1, 2, 3, 4, 5, 6]).includes(i)} className="accent-[var(--primary)]" /> {d}
+              </label>
+            ))}
+          </div>
+          <Field label="Opens"><input name="open_time" type="time" defaultValue={(clinic?.open_time || "10:00").slice(0, 5)} className={inputCls} /></Field>
+          <Field label="Closes"><input name="close_time" type="time" defaultValue={(clinic?.close_time || "18:00").slice(0, 5)} className={inputCls} /></Field>
+          <Field label="Appointment length">
+            <select name="slot_minutes" defaultValue={String(clinic?.slot_minutes || 30)} className={inputCls}>
+              {[15, 20, 30, 45, 60, 90].map((m) => <option key={m} value={m}>{m} min</option>)}
+            </select>
+          </Field>
         </section>
 
         <section className="rounded-2xl border bg-card p-6">

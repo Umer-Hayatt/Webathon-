@@ -5,6 +5,7 @@ import { money, currencyFor } from "@/lib/quote";
 import { STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { formatAppointment } from "@/lib/slots";
 import { PageTitle, Stat } from "@/components/bits";
 
 export default async function PatientHome() {
@@ -43,6 +44,7 @@ export default async function PatientHome() {
               <Badge variant={stageVariant(c.stage)}>{STAGE_LABEL[c.stage]}</Badge>
             </div>
             <div className="mt-4 flex justify-between text-sm">
+              {c.appointment_at && <span className="font-medium">{formatAppointment(c.appointment_at, c.clinics?.country)}</span>}
               <span className="text-muted-foreground">Locked total {money(c.total_cost, currencyFor(c.home_country))}</span>
               <span className="font-medium text-primary">{Number(c.savings) >= 0 ? `Saves ${money(c.savings, currencyFor(c.home_country))}` : ""}</span>
             </div>

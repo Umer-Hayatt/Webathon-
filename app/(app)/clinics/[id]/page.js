@@ -8,6 +8,7 @@ import { COUNTRIES, COUNTRY_NAMES, TREATMENT_NAMES } from "@/lib/data";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Stars, Flash, Field, inputCls } from "@/components/bits";
 import { bookCase } from "@/app/actions";
+import { buildSlots } from "@/lib/slots";
 
 export default async function ClinicPage({ params, searchParams }) {
   const { id } = await params;
@@ -24,6 +25,13 @@ export default async function ClinicPage({ params, searchParams }) {
   const stay = sp.stay === "1";
   const cur = currencyFor(home);
   const [q] = quote({ treatment, homeCountry: home, homeCity, clinics: [clinic], people, stay });
+  const step = Number(clinic.slot_minutes) || 30;
+  const earliestMinutes = q?.pk && !stay && q.pk.hours > 0 ? Math.ceil((q.pk.hours * 60) / step) * step : 0;
+  const now = new Date();
+  const { data: taken } = await supabase.rpc("clinic_taken_slots", {
+    p_clinic: id, p_from: now.toISOString(), p_to: new Date(now.getTime() + 21 * 864e5).toISOString(),
+  });
+  const days = buildSlots({ clinic, taken: taken || [], days: 7, now, earliestMinutes });
   const { data: reviews } = await supabase
     .from("reviews").select("rating, comment, created_at").eq("clinic_id", id).order("created_at", { ascending: false }).limit(10);
 
@@ -128,10 +136,20 @@ export default async function ClinicPage({ params, searchParams }) {
               <input type="hidden" name="city" value={homeCity} />
               <input type="hidden" name="people" value={people} />
               <input type="hidden" name="stay" value={stay ? 1 : 0} />
+              <Field label="Appointment" hint={earliestMinutes ? `Morning slots hidden so you can arrive from ${homeCity} (~${q.pk.hours} hrs).` : "Times are the clinic's local time."}>
+                <select name="appointment_at" required className={inputCls} defaultValue="">
+                  <option value="" disabled>Pick a free time</option>
+                  {days.map((d) => (
+                    <optgroup key={d.key} label={d.label}>
+                      {d.slots.map((s) => <option key={s.iso} value={s.iso}>{d.label} · {s.label}</option>)}
+                    </optgroup>
+                  ))}
+                </select>
+              </Field>
               <Field label="Message to the clinic">
                 <textarea name="note" rows={3} className={`${inputCls} h-auto py-2`} placeholder="Symptoms, preferred travel dates…" />
               </Field>
-              <Button type="submit" className="h-10 w-full">Request consultation</Button>
+              <Button type="submit" className="h-10 w-full">Book appointment</Button>
               <p className="text-xs text-muted-foreground">Your quote is locked when you book.</p>
             </form>
           )}

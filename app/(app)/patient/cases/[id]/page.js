@@ -7,6 +7,7 @@ import { STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Flash, Timeline, Stars, Field, inputCls } from "@/components/bits";
+import { formatAppointment } from "@/lib/slots";
 import { submitReview } from "@/app/actions";
 
 export default async function PatientCase({ params, searchParams }) {
@@ -87,6 +88,13 @@ export default async function PatientCase({ params, searchParams }) {
         <aside className="space-y-6">
           <section className="rounded-2xl border bg-card p-6 text-sm">
             <h2 className="mb-4 font-semibold">Your locked quote</h2>
+            {c.appointment_at && (
+              <div className="mb-4 rounded-lg bg-primary/10 p-3">
+                <div className="text-xs text-muted-foreground">Appointment</div>
+                <div className="font-semibold">{formatAppointment(c.appointment_at, c.clinics?.country)}</div>
+                {c.trip?.hours > 0 && <div className="text-xs text-muted-foreground">Leave {c.trip.from} about {Math.ceil(c.trip.hours + 0.5)} hrs before (~{c.trip.km} km by road).</div>}
+              </div>
+            )}
             <div className="space-y-2">
               <Row l={`Price in ${c.home_country}`} v={money(c.home_cost, currencyFor(c.home_country))} />
               <Row l="Treatment" v={money(c.clinic_cost, currencyFor(c.home_country))} />

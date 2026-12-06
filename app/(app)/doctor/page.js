@@ -6,6 +6,7 @@ import { STAGES, STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageTitle, Stat, Stars } from "@/components/bits";
+import { formatAppointment } from "@/lib/slots";
 import { cn } from "@/lib/utils";
 
 export default async function DoctorHome({ searchParams }) {
@@ -63,15 +64,16 @@ export default async function DoctorHome({ searchParams }) {
       <div className="overflow-hidden rounded-2xl border bg-card">
         <table className="w-full text-sm">
           <thead className="bg-muted/50 text-left text-muted-foreground">
-            <tr><th className="px-4 py-3 font-medium">Patient</th><th className="px-4 py-3 font-medium">Treatment</th><th className="px-4 py-3 font-medium">From</th><th className="px-4 py-3 font-medium">Value</th><th className="px-4 py-3 font-medium">Stage</th><th></th></tr>
+            <tr><th className="px-4 py-3 font-medium">Patient</th><th className="px-4 py-3 font-medium">Treatment</th><th className="px-4 py-3 font-medium">Appointment</th><th className="px-4 py-3 font-medium">From</th><th className="px-4 py-3 font-medium">Value</th><th className="px-4 py-3 font-medium">Stage</th><th></th></tr>
           </thead>
           <tbody>
-            {!list.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">No cases here yet.</td></tr>}
+            {!list.length && <tr><td colSpan={7} className="px-4 py-10 text-center text-muted-foreground">No cases here yet.</td></tr>}
             {list.map((c) => (
               <tr key={c.id} className={cn("border-t", c.stage === "requested" && "bg-primary/5")}>
                 <td className="px-4 py-3 font-medium">{c.profiles?.full_name || "Patient"}</td>
                 <td className="px-4 py-3">{c.treatment}</td>
-                <td className="px-4 py-3 text-muted-foreground">{c.home_country}</td>
+                <td className="px-4 py-3">{c.appointment_at ? formatAppointment(c.appointment_at, clinic.country) : "—"}</td>
+                <td className="px-4 py-3 text-muted-foreground">{c.trip?.from ? `${c.trip.from}, ` : ""}{c.home_country}</td>
                 <td className="px-4 py-3">{money(c.clinic_cost, currencyFor(c.home_country))}</td>
                 <td className="px-4 py-3"><Badge variant={stageVariant(c.stage)}>{STAGE_LABEL[c.stage]}</Badge></td>
                 <td className="px-4 py-3 text-right"><Link href={`/doctor/cases/${c.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}>Open</Link></td>

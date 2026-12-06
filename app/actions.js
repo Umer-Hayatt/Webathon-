@@ -6,7 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { getSession, homeFor } from "@/lib/auth";
 import { quote } from "@/lib/quote";
 import { TREATMENT_NAMES } from "@/lib/data";
-import { writeAftercare } from "@/lib/ai";
+import { writeAftercare, aftercareReply } from "@/lib/ai";
+import { buildSlots } from "@/lib/slots";
+import { redFlags } from "@/lib/triage";
 
 const back = (path, msg, key = "error") => redirect(`${path}${path.includes("?") ? "&" : "?"}${key}=${encodeURIComponent(msg)}`);
 
@@ -70,6 +72,10 @@ export async function saveClinic(formData) {
     years_experience: Number(formData.get("years_experience") || 0),
     hotel_per_night: Number(formData.get("hotel_per_night") || 40),
     hygiene_badges: formData.getAll("hygiene_badges"),
+    working_days: formData.getAll("working_days").map(Number),
+    open_time: formData.get("open_time") || "10:00",
+    close_time: formData.get("close_time") || "18:00",
+    slot_minutes: Number(formData.get("slot_minutes") || 30),
   };
   const { data: clinic, error } = await supabase.from("clinics").upsert(row, { onConflict: "owner_id" }).select().single();
   if (error) back("/doctor/clinic", error.message);
@@ -105,7 +111,17 @@ export async function bookCase(formData) {
   const [q] = quote({ treatment, homeCountry, homeCity, clinics: [{ ...c, prices }], people, stay });
   if (!q) back(here, "This clinic doesn't offer that treatment.");
 
+  const appointment = String(formData.get("appointment_at") || "");
+  if (!appointment) back(here, "Please pick an appointment time.");
+  const now = new Date();
+  const { data: taken } = await supabase.rpc("clinic_taken_slots", {
+    p_clinic: clinicId, p_from: now.toISOString(), p_to: new Date(now.getTime() + 21 * 864e5).toISOString(),
+  });
+  const free = buildSlots({ clinic: c, taken: taken || [], days: 14, now }).flatMap((d) => d.slots.map((s) => s.iso));
+  if (!free.includes(new Date(appointment).toISOString())) back(here, "That time is no longer free. Please pick another.");
+
   const { data: created, error } = await supabase.from("cases").insert({
+    appointment_at: appointment,
     patient_id: user.id,
     clinic_id: clinicId,
     treatment,
@@ -118,8 +134,8 @@ export async function bookCase(formData) {
     note: formData.get("note") || "",
     trip: q.pk ? { from: homeCity, to: c.city, ...q.pk } : null,
   }).select("id").single();
-  if (error) back(here, error.message);
-  redirect(`/patient/cases/${created.id}?ok=${encodeURIComponent("Request sent to the clinic.")}`);
+  if (error) back(here, error.code === "23505" ? "That time was just taken. Please pick another." : error.message);
+  redirect(`/patient/cases/${created.id}?ok=${encodeURIComponent("Appointment booked. The clinic has your request.")}`);
 }
 
 export async function advanceCase(formData) {
