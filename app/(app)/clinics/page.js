@@ -9,7 +9,7 @@ import { VoiceTextarea } from "@/components/voice-textarea";
 import { understandProblem } from "@/lib/ai";
 import { redFlags } from "@/lib/triage";
 import { CONDITIONS, COUNTRY_NAMES, COUNTRIES, TREATMENT_NAMES } from "@/lib/data";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Stars, PageTitle, Field, inputCls } from "@/components/bits";
 import { cn } from "@/lib/utils";
 import { ClinicMonogram } from "@/components/clinic-monogram";
