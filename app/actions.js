@@ -180,12 +180,12 @@ export async function sendMessage(formData) {
   const { supabase, user } = await getSession();
   const id = formData.get("case_id");
   const body = String(formData.get("body") || "").trim();
-  if (!body) back(`/doctor/cases/${id}`, "Message is empty.");
+  if (!body) back(`/doctor/cases/${id}?tab=aftercare`, "Message is empty.");
   const { error } = await supabase.from("messages").insert({
     case_id: id, body, created_by: user.id, ai_generated: formData.get("ai") === "1",
   });
   if (error) back(`/doctor/cases/${id}`, error.message);
-  back(`/doctor/cases/${id}`, "Aftercare sent to the patient.", "ok");
+  back(`/doctor/cases/${id}?tab=aftercare`, "Aftercare sent to the patient.", "ok");
 }
 
 export async function submitReview(formData) {
@@ -213,7 +213,7 @@ export async function setClinicStatus(formData) {
 }
 
 // ---------- AI AFTERCARE CHAT ----------
-const chatPath = (role, id) => `/${role}/cases/${id}#chat`;
+const chatPath = (role, id) => (role === "doctor" ? `/doctor/cases/${id}?tab=chat` : `/patient/cases/${id}#chat`);
 
 export async function patientChat(formData) {
   const { supabase, user } = await getSession();
@@ -267,8 +267,8 @@ export async function saveBrief(formData) {
   const { supabase } = await getSession();
   const id = String(formData.get("case_id"));
   const { error } = await supabase.rpc("set_doctor_brief", { p_case: id, p_brief: String(formData.get("brief") || "").slice(0, 3000) });
-  if (error) back(`/doctor/cases/${id}`, error.message);
-  back(`/doctor/cases/${id}`, "The AI assistant is briefed.", "ok");
+  if (error) back(`/doctor/cases/${id}?tab=chat`, error.message);
+  back(`/doctor/cases/${id}?tab=chat`, "The AI assistant is briefed.", "ok");
 }
 
 // ---------- SCHEDULE (doctor) ----------
