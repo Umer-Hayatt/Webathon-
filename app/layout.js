@@ -1,25 +1,30 @@
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
-import { SiteHeader } from "@/components/site-header";
 
-const geistSans = Geist({ variable: "--font-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const sans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+});
 
 export const metadata = {
-  title: "Global Smile: trusted dental care, anywhere",
-  description: "Compare total trip cost, book verified dental clinics, and follow your treatment step by step.",
+  title: "Global Smile: your dental journey, made transparent",
+  description:
+    "Compare the total trip cost of dental care, book verified clinics, and follow every step of your treatment.",
 };
 
+export const viewport = {
+  themeColor: "#0f1d33",
+  width: "device-width",
+  initialScale: 1,
+};
+
+// The landing page (app/page.js) brings its own navbar and story. Every other
+// route gets the site header and footer from app/(app)/layout.js.
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full bg-white antialiased`} style={{ colorScheme: "light" }}>
-      <body className="flex min-h-full flex-col bg-[#f6f8f9]">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <footer className="border-t bg-background py-6 text-center text-sm text-muted-foreground">
-          © 2026 Global Smile · Transparent dental care across borders
-        </footer>
-      </body>
+    <html lang="en" className={`${sans.variable} h-full antialiased`} style={{ colorScheme: "light" }} suppressHydrationWarning>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }

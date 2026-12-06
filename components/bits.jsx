@@ -6,7 +6,7 @@ export function Stars({ value = 0, count, size = "size-4" }) {
   return (
     <span className="inline-flex items-center gap-1">
       {[1, 2, 3, 4, 5].map((i) => (
-        <Star key={i} className={cn(size, i <= Math.round(value) ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30")} />
+        <Star key={i} className={cn(size, i <= Math.round(value) ? "fill-[var(--champagne)] text-[var(--champagne)]" : "text-muted-foreground/30")} />
       ))}
       {count !== undefined && (
         <span className="ml-1 text-xs text-muted-foreground">{Number(value) > 0 ? Number(value).toFixed(1) : "New"} {count > 0 && `(${count})`}</span>
