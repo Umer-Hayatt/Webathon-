@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Phone, Mail, Sparkles } from "lucide-react";
 import { requireRole } from "@/lib/auth";
-import { money } from "@/lib/quote";
+import { money, currencyFor } from "@/lib/quote";
 import { STAGE_LABEL, NEXT_ACTION_LABEL, AFTERCARE_STAGES, stageVariant } from "@/lib/stages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -95,10 +95,10 @@ export default async function DoctorCase({ params, searchParams }) {
           <section className="rounded-2xl border bg-card p-6 text-sm">
             <h2 className="mb-3 font-semibold">Booked quote</h2>
             <div className="space-y-2">
-              <div className="flex justify-between"><span className="text-muted-foreground">Your fee</span><span className="font-medium">{money(c.clinic_cost)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Patient's travel</span><span>{money(c.travel_cost)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Price at their home</span><span>{money(c.home_cost)}</span></div>
-              <div className="flex justify-between font-medium text-primary"><span>Patient saves</span><span>{money(c.savings)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Your fee</span><span className="font-medium">{money(c.clinic_cost, currencyFor(c.home_country))}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Patient's travel</span><span>{money(c.travel_cost, currencyFor(c.home_country))}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Price at their home</span><span>{money(c.home_cost, currencyFor(c.home_country))}</span></div>
+              <div className="flex justify-between font-medium text-primary"><span>Patient saves</span><span>{money(c.savings, currencyFor(c.home_country))}</span></div>
             </div>
           </section>
         </aside>

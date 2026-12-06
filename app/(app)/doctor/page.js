@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Inbox, Activity, CheckCircle2, Star, Clock } from "lucide-react";
 import { requireRole } from "@/lib/auth";
-import { money } from "@/lib/quote";
+import { money, currencyFor } from "@/lib/quote";
 import { STAGES, STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -72,7 +72,7 @@ export default async function DoctorHome({ searchParams }) {
                 <td className="px-4 py-3 font-medium">{c.profiles?.full_name || "Patient"}</td>
                 <td className="px-4 py-3">{c.treatment}</td>
                 <td className="px-4 py-3 text-muted-foreground">{c.home_country}</td>
-                <td className="px-4 py-3">{money(c.clinic_cost)}</td>
+                <td className="px-4 py-3">{money(c.clinic_cost, currencyFor(c.home_country))}</td>
                 <td className="px-4 py-3"><Badge variant={stageVariant(c.stage)}>{STAGE_LABEL[c.stage]}</Badge></td>
                 <td className="px-4 py-3 text-right"><Link href={`/doctor/cases/${c.id}`} className={buttonVariants({ size: "sm", variant: "outline" })}>Open</Link></td>
               </tr>

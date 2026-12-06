@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Mail, ShieldCheck, Sparkles } from "lucide-react";
 import { requireRole } from "@/lib/auth";
-import { money } from "@/lib/quote";
+import { money, currencyFor } from "@/lib/quote";
 import { STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -88,11 +88,11 @@ export default async function PatientCase({ params, searchParams }) {
           <section className="rounded-2xl border bg-card p-6 text-sm">
             <h2 className="mb-4 font-semibold">Your locked quote</h2>
             <div className="space-y-2">
-              <Row l={`Price in ${c.home_country}`} v={money(c.home_cost)} />
-              <Row l="Treatment" v={money(c.clinic_cost)} />
-              <Row l="Flights + hotel" v={money(c.travel_cost)} />
-              <div className="border-t pt-2 font-semibold"><Row l="Total" v={money(c.total_cost)} /></div>
-              <div className="rounded-lg bg-primary/10 p-2 text-center font-medium text-primary">{Number(c.savings) >= 0 ? `Saving ${money(c.savings)}` : "Above home price"}</div>
+              <Row l={`Price in ${c.home_country}`} v={money(c.home_cost, currencyFor(c.home_country))} />
+              <Row l="Treatment" v={money(c.clinic_cost, currencyFor(c.home_country))} />
+              <Row l={c.trip ? `Fares + stay (${c.trip.visits} visits × ${c.trip.people})` : "Flights + hotel"} v={money(c.travel_cost, currencyFor(c.home_country))} />
+              <div className="border-t pt-2 font-semibold"><Row l="Total" v={money(c.total_cost, currencyFor(c.home_country))} /></div>
+              <div className="rounded-lg bg-primary/10 p-2 text-center font-medium text-primary">{Number(c.savings) >= 0 ? `Saving ${money(c.savings, currencyFor(c.home_country))}` : "Above home price"}</div>
             </div>
           </section>
           <section className="rounded-2xl border bg-card p-6">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShieldCheck, MapPin, Phone, Stethoscope } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { loadClinics } from "@/lib/clinics";
-import { quote, money } from "@/lib/quote";
+import { quote, money, currencyFor, rs } from "@/lib/quote";
 import { COUNTRIES, COUNTRY_NAMES, TREATMENT_NAMES } from "@/lib/data";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Stars, Flash, Field, inputCls } from "@/components/bits";
@@ -19,7 +19,11 @@ export default async function ClinicPage({ params, searchParams }) {
   const home = sp.home || profile?.home_country || "United Kingdom";
   const offered = TREATMENT_NAMES.filter((t) => clinic.prices[t] != null);
   const treatment = offered.includes(sp.treatment) ? sp.treatment : offered[0];
-  const [q] = quote({ treatment, homeCountry: home, homeCity: profile?.city, clinics: [clinic] });
+  const homeCity = sp.city ?? profile?.city ?? "";
+  const people = Math.min(5, Math.max(1, Number(sp.people) || 1));
+  const stay = sp.stay === "1";
+  const cur = currencyFor(home);
+  const [q] = quote({ treatment, homeCountry: home, homeCity, clinics: [clinic], people, stay });
   const { data: reviews } = await supabase
     .from("reviews").select("rating, comment, created_at").eq("clinic_id", id).order("created_at", { ascending: false }).limit(10);
 
@@ -53,7 +57,7 @@ export default async function ClinicPage({ params, searchParams }) {
             <h2 className="font-semibold">Treatment prices</h2>
             <div className="mt-4 divide-y text-sm">
               {offered.map((t) => (
-                <div key={t} className="flex justify-between py-2"><span>{t}</span><span className="font-medium">{money(clinic.prices[t])}</span></div>
+                <div key={t} className="flex justify-between py-2"><span>{t}</span><span className="font-medium">{money(clinic.prices[t], cur)}</span></div>
               ))}
             </div>
           </div>
@@ -86,17 +90,30 @@ export default async function ClinicPage({ params, searchParams }) {
                 {COUNTRY_NAMES.map((c) => <option key={c}>{c}</option>)}
               </select>
             </Field>
+            <input type="hidden" name="city" value={homeCity} />
+            <input type="hidden" name="people" value={people} />
+            <input type="hidden" name="stay" value={stay ? 1 : 0} />
             <Button type="submit" variant="outline" className="col-span-2">Update quote</Button>
           </form>
           {q && (
             <div className="mt-5 space-y-2 text-sm">
-              <Line label={`Price in ${home}`} value={money(q.homeCost)} />
-              <Line label="Treatment here" value={money(q.clinicCost)} />
-              <Line label="Return flight (est.)" value={money(q.flight)} />
-              <Line label={`Hotel · ${q.nights} nights`} value={money(q.hotel)} />
-              <div className="border-t pt-2"><Line label="Total trip" value={money(q.totalCost)} bold /></div>
+              <Line label={`Average price in ${home}`} value={money(q.homeCost, cur)} />
+              <Line label="Treatment here" value={money(q.clinicCost, cur)} />
+              {q.pk ? (
+                <>
+                  <Line label={`Fare ${homeCity} ⇄ ${clinic.city} · ${q.pk.visits} visit${q.pk.visits > 1 ? "s" : ""} × ${q.pk.people}`} value={rs(q.pk.travel)} />
+                  <Line label={`Stay · ${q.pk.nights} night${q.pk.nights === 1 ? "" : "s"}`} value={rs(q.pk.hotel)} />
+                  <p className="text-xs text-muted-foreground">~{q.pk.km} km · ~{q.pk.hours} hrs · {rs(q.pk.fare)} one-way per person{q.pk.known ? "" : " (approx.)"}</p>
+                </>
+              ) : (
+                <>
+                  <Line label="Return flight (est.)" value={money(q.flight, cur)} />
+                  <Line label={`Hotel · ${q.nights} nights`} value={money(q.hotel, cur)} />
+                </>
+              )}
+              <div className="border-t pt-2"><Line label="Total trip" value={money(q.totalCost, cur)} bold /></div>
               <div className={`rounded-lg p-3 text-center font-medium ${q.savings >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}>
-                {q.savings >= 0 ? `You save ${money(q.savings)} (${q.savingsPct}%)` : `${money(-q.savings)} more than at home`}
+                {q.savings >= 0 ? `You save ${money(q.savings, cur)} (${q.savingsPct}%)` : `${money(-q.savings, cur)} more than the average`}
               </div>
             </div>
           )}
@@ -108,6 +125,9 @@ export default async function ClinicPage({ params, searchParams }) {
               <input type="hidden" name="clinic_id" value={id} />
               <input type="hidden" name="treatment" value={treatment} />
               <input type="hidden" name="home_country" value={home} />
+              <input type="hidden" name="city" value={homeCity} />
+              <input type="hidden" name="people" value={people} />
+              <input type="hidden" name="stay" value={stay ? 1 : 0} />
               <Field label="Message to the clinic">
                 <textarea name="note" rows={3} className={`${inputCls} h-auto py-2`} placeholder="Symptoms, preferred travel dates…" />
               </Field>

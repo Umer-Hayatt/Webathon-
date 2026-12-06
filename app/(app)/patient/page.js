@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ClipboardList, PiggyBank, CheckCircle2, ArrowRight } from "lucide-react";
 import { requireRole } from "@/lib/auth";
-import { money } from "@/lib/quote";
+import { money, currencyFor } from "@/lib/quote";
 import { STAGE_LABEL, stageVariant } from "@/lib/stages";
 import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,7 @@ export default async function PatientHome() {
       <div className="grid gap-4 md:grid-cols-3">
         <Stat label="Active treatments" value={active.length} icon={ClipboardList} />
         <Stat label="Completed" value={cases?.filter((c) => c.stage === "completed").length || 0} icon={CheckCircle2} />
-        <Stat label="Total saved vs. home" value={money(saved)} icon={PiggyBank} />
+        <Stat label="Total saved vs. home" value={money(saved, currencyFor(profile.home_country))} icon={PiggyBank} />
       </div>
 
       <h2 className="mt-10 mb-4 text-lg font-semibold">My treatments</h2>
@@ -43,8 +43,8 @@ export default async function PatientHome() {
               <Badge variant={stageVariant(c.stage)}>{STAGE_LABEL[c.stage]}</Badge>
             </div>
             <div className="mt-4 flex justify-between text-sm">
-              <span className="text-muted-foreground">Locked total {money(c.total_cost)}</span>
-              <span className="font-medium text-primary">{Number(c.savings) >= 0 ? `Saves ${money(c.savings)}` : ""}</span>
+              <span className="text-muted-foreground">Locked total {money(c.total_cost, currencyFor(c.home_country))}</span>
+              <span className="font-medium text-primary">{Number(c.savings) >= 0 ? `Saves ${money(c.savings, currencyFor(c.home_country))}` : ""}</span>
             </div>
           </Link>
         ))}

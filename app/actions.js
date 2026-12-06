@@ -94,13 +94,15 @@ export async function bookCase(formData) {
   if (!user) redirect(`/login?next=/clinics/${clinicId}`);
   if (profile.role !== "patient") back(`/clinics/${clinicId}`, "Only patient accounts can book treatments.");
   const homeCountry = formData.get("home_country") || profile.home_country || "United Kingdom";
-  const homeCity = profile.city || "";
-  const here = `/clinics/${clinicId}?treatment=${encodeURIComponent(treatment)}&home=${encodeURIComponent(homeCountry)}`;
+  const homeCity = String(formData.get("city") ?? profile.city ?? "");
+  const people = Math.min(5, Math.max(1, Number(formData.get("people")) || 1));
+  const stay = formData.get("stay") === "1";
+  const here = `/clinics/${clinicId}?treatment=${encodeURIComponent(treatment)}&home=${encodeURIComponent(homeCountry)}&city=${encodeURIComponent(homeCity)}&people=${people}&stay=${stay ? 1 : 0}`;
 
   const { data: c } = await supabase.from("clinics").select("*, clinic_prices(treatment, price_usd)").eq("id", clinicId).single();
   if (!c) back("/clinics", "Clinic not found");
   const prices = Object.fromEntries(c.clinic_prices.map((p) => [p.treatment, p.price_usd]));
-  const [q] = quote({ treatment, homeCountry, homeCity, clinics: [{ ...c, prices }] });
+  const [q] = quote({ treatment, homeCountry, homeCity, clinics: [{ ...c, prices }], people, stay });
   if (!q) back(here, "This clinic doesn't offer that treatment.");
 
   const { data: created, error } = await supabase.from("cases").insert({
@@ -114,6 +116,7 @@ export async function bookCase(formData) {
     total_cost: q.totalCost,
     savings: q.savings,
     note: formData.get("note") || "",
+    trip: q.pk ? { from: homeCity, to: c.city, ...q.pk } : null,
   }).select("id").single();
   if (error) back(here, error.message);
   redirect(`/patient/cases/${created.id}?ok=${encodeURIComponent("Request sent to the clinic.")}`);
