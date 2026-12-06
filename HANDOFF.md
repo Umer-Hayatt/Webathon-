@@ -32,6 +32,9 @@ Env: `.env.local` (gitignored). Template in `.env.example`. Needs `GEMINI_API_KE
 | Patient dashboard, case timeline, inbox, review | `app/patient/**` |
 | Clinic dashboard, profile and prices, case detail + AI composer | `app/doctor/**` |
 | Admin verification | `app/admin/page.js` |
+| Smile Visualizer page (`/smile?treatment=<name>`) | `app/(app)/smile/page.js` |
+| 3D jaw (Three.js) before → after for all 8 treatments + `PhotoCheck` | `components/smile-visualizer.jsx` (`VISUALS`: add an entry for any new treatment; unknown ones fall back to Full Smile Makeover) |
+| Teeth-photo check (Gemini vision, photo not stored) | `app/smile-actions.js` → `checkTeethPhoto(imageB64, lang)` |
 | DB schema + RLS + triggers + `advance_case` RPC | `supabase/schema.sql` |
 | Demo data + demo logins | `supabase/seed.sql` |
 | Original logic prototype (throwaway) | `prototypes/quote-and-case.PROTOTYPE.html` |
@@ -41,12 +44,13 @@ Env: `.env.local` (gitignored). Template in `.env.example`. Needs `GEMINI_API_KE
 - **Features / backend (Umer + Claude):** `lib/` (data, quote, pakistan, slots, triage, ai), `app/actions.js`, `supabase/**`, the app pages `app/(app)/**`, shared feature components (`components/care-chat.jsx`, `voice-textarea.jsx`, `locate-button.jsx`).
 - Before every push: `git pull --rebase`, then `bun run build`. Never push a broken build: `main` auto-deploys.
 
-## v2: Pakistan-first (built 6 Dec, 11:40 to 12:10)
+## v2: Pakistan-first (built 6 Dec, 11:40 to 12:20)
 1. **Trip cost inside Pakistan** (`lib/pakistan.js`): patient picks their town (or "Use my location" → nearest of ~40 cities/towns). Road fare = known route fares or ~Rs 9/km, return, × visits the treatment needs × people travelling; optional hotel nights at the city's average rate. Pakistani patients see rupees (prices stay USD in the DB, 1 USD = Rs 280). 5 more demo clinics seeded (`supabase/seed_pk.sql`: Sargodha, Faisalabad, Rawalpindi, Multan, Peshawar).
 2. **Describe the problem in Urdu, Roman Urdu or English**, typed or spoken (browser speech recognition, Urdu/English). Gemini picks the treatment (`understandProblem` in `lib/ai.js`); keyword fallback in `lib/triage.js`. Red-flag words show an "urgent, see a dentist today" banner.
 3. **Appointments** (`lib/slots.js`): clinic sets working days, hours and slot length on its profile; patient picks a free slot when booking; DB unique index prevents double booking; patients travelling same-day don't see morning slots they can't reach.
 4. **AI aftercare chat** (`components/care-chat.jsx`): doctor writes a briefing for the AI; patient chats (voice or text, any language); the AI replies only from the briefing + standard aftercare. Red flags are rule-based (never left to the AI) and set `needs_doctor`, shown as "Needs you" on the doctor dashboard. "Alert my doctor" button too.
 - DB changes: `supabase/v2.sql` (applied).
+5. **Smile Visualizer** (`/smile`): rotate a 3D jaw and slide or play before → after for each treatment. **Photo check:** take or upload a smile photo; Gemini vision suggests up to 3 likely problems (English or Urdu) and the 3D view switches to the top one. Linked from the header ("Smile preview"), the search page ("See what changes"), the clinic page ("Preview this treatment in 3D") and the landing ("Check your teeth from a photo"). Tested live at 12:20: the 3D view renders with no console errors; a close-up of healthy teeth returned "No clear problem visible" from the real Gemini key. Not yet tried live: a photo that shows a real problem, and the Urdu answers.
 - Roadmap (not built): real WhatsApp via Twilio sandbox → Meta Cloud API (chat logic is reusable), JazzCash/Easypaisa deposits, GPS travel-time ranking, departure reminders, Gemini audio for Punjabi/Saraiki/Pashto.
 - Pricing pitch: free listing; Pro Rs 5,000/month (calendar, AI aftercare, alerts); Rs 300 per booking that turns into a visit.
 
