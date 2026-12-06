@@ -153,13 +153,6 @@ export const nav = {
   dashboardCta: { label: 'My dashboard' },
 };
 
-/* ── Log in / Create account: the animated photo panel ─────────────── */
-export const auth = {
-  login: { image: images.hero },
-  patient: { image: images.consultation },
-  doctor: { image: images.clinic },
-};
-
 /** Brand palette (mirrored as CSS variables in globals.css). */
 export const palette = {
   ivory: '#f8f4ec',

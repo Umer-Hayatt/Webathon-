@@ -4,7 +4,7 @@ import { AuthShowcase } from "./AuthShowcase";
 
 /**
  * Split layout for Log in / Create account: the form card on the left and
- * the animated photo panel on the right (hidden on small screens).
+ * the illustrated panel on the right (hidden on small screens).
  */
 export function AuthShell({ title, subtitle, variant, footer, aside, children }) {
   return (
@@ -31,7 +31,7 @@ export function AuthShell({ title, subtitle, variant, footer, aside, children })
       </div>
 
       <div className="hidden lg:block lg:sticky lg:top-6 lg:h-[calc(100svh-3rem)] animate-in fade-in duration-1000">
-        <AuthShowcase variant={variant} />
+        <AuthShowcase />
       </div>
     </div>
   );
