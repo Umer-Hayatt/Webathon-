@@ -1,7 +1,8 @@
 import { requireRole } from "@/lib/auth";
 import { COUNTRY_NAMES, TREATMENT_NAMES, HYGIENE_BADGES } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { Flash, PageTitle, Field, inputCls } from "@/components/bits";
+import { Flash, PageTitle, Field, CardHead, inputCls } from "@/components/bits";
+import { Building2, Clock3, ShieldCheck, Receipt } from "lucide-react";
 import { saveClinic } from "@/app/actions";
 import { DAY_NAMES } from "@/lib/slots";
 
@@ -17,8 +18,9 @@ export default async function ClinicProfile({ searchParams }) {
         subtitle={clinic ? `Status: ${clinic.status}` : "Patients see this after an admin verifies your clinic."} />
       <Flash sp={sp} />
       <form action={saveClinic} className="space-y-6">
-        <section className="grid gap-4 rounded-2xl border bg-card p-6 md:grid-cols-2">
-          <h2 className="font-semibold md:col-span-2">Clinic details</h2>
+        <section className="gs-card gs-card-flat grid gap-4 md:grid-cols-2 p-6" style={{ "--i": 0 }}>
+          <span className="gs-card-deco" aria-hidden="true" />
+          <div className="md:col-span-2"><CardHead icon={Building2} title="Clinic details" sub="What patients see on your public profile." /></div>
           <Field label="Clinic name"><input name="name" required defaultValue={clinic?.name} className={inputCls} /></Field>
           <Field label="Lead dentist"><input name="doctor_name" defaultValue={clinic?.doctor_name || profile.full_name} className={inputCls} /></Field>
           <Field label="City"><input name="city" required defaultValue={clinic?.city} className={inputCls} /></Field>
@@ -37,14 +39,12 @@ export default async function ClinicProfile({ searchParams }) {
           </div>
         </section>
 
-        <section className="grid gap-4 rounded-2xl border bg-card p-6 md:grid-cols-3">
-          <div className="md:col-span-3">
-            <h2 className="font-semibold">Working hours</h2>
-            <p className="text-sm text-muted-foreground">Patients can only book free slots inside these hours.</p>
-          </div>
+        <section className="gs-card gs-card-flat grid gap-4 md:grid-cols-3 p-6" style={{ "--i": 1 }}>
+          <span className="gs-card-deco" aria-hidden="true" />
+          <div className="md:col-span-3"><CardHead icon={Clock3} title="Working hours" sub="Patients can only book free slots inside these hours." /></div>
           <div className="flex flex-wrap gap-2 md:col-span-3">
             {DAY_NAMES.map((d, i) => (
-              <label key={d} className="flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <label key={d} className="flex cursor-pointer items-center gap-2 rounded-full border border-navy/10 bg-warm-white px-3.5 py-1.5 text-sm transition-colors hover:border-teal/40 has-[:checked]:border-teal has-[:checked]:bg-teal-soft has-[:checked]:text-teal-deep">
                 <input type="checkbox" name="working_days" value={i} defaultChecked={(clinic?.working_days || [1, 2, 3, 4, 5, 6]).includes(i)} className="accent-[var(--primary)]" /> {d}
               </label>
             ))}
@@ -58,24 +58,24 @@ export default async function ClinicProfile({ searchParams }) {
           </Field>
         </section>
 
-        <section className="rounded-2xl border bg-card p-6">
-          <h2 className="font-semibold">Hygiene & safety standards</h2>
-          <p className="text-sm text-muted-foreground">Shown to patients as trust badges.</p>
+        <section className="gs-card gs-card-flat p-6" style={{ "--i": 2 }}>
+          <span className="gs-card-deco" aria-hidden="true" />
+          <CardHead icon={ShieldCheck} title="Hygiene & safety standards" sub="Shown to patients as trust badges." />
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {HYGIENE_BADGES.map((b) => (
-              <label key={b} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+              <label key={b} className="flex cursor-pointer items-center gap-2 rounded-2xl border border-navy/10 bg-warm-white px-3.5 py-2.5 text-sm transition-colors hover:border-teal/40 has-[:checked]:border-teal has-[:checked]:bg-teal-soft/70 has-[:checked]:text-teal-deep">
                 <input type="checkbox" name="hygiene_badges" value={b} defaultChecked={clinic?.hygiene_badges?.includes(b)} className="accent-[var(--primary)]" /> {b}
               </label>
             ))}
           </div>
         </section>
 
-        <section className="rounded-2xl border bg-card p-6">
-          <h2 className="font-semibold">Treatment prices (USD)</h2>
-          <p className="text-sm text-muted-foreground">Leave blank for treatments you don't offer.</p>
+        <section className="gs-card gs-card-flat p-6" style={{ "--i": 3 }}>
+          <span className="gs-card-deco" aria-hidden="true" />
+          <CardHead icon={Receipt} tone="champagne" title="Treatment prices (USD)" sub="Leave blank for treatments you don't offer." />
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {TREATMENT_NAMES.map((t) => (
-              <label key={t} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm">
+              <label key={t} className="flex items-center justify-between gap-3 rounded-2xl border border-navy/10 bg-ivory/70 py-2 pr-2 pl-4 text-sm font-medium text-navy transition-colors focus-within:border-teal hover:border-teal/40">
                 {t}
                 <input name={`price:${t}`} type="number" min={0} defaultValue={prices[t] ?? ""} className={`${inputCls} w-28`} placeholder="—" />
               </label>
@@ -83,7 +83,7 @@ export default async function ClinicProfile({ searchParams }) {
           </div>
         </section>
 
-        <Button type="submit" className="h-10 px-6">{clinic ? "Save changes" : "Submit for verification"}</Button>
+        <Button type="submit" className="h-11 rounded-full px-7 hover:bg-teal-deep">{clinic ? "Save changes" : "Submit for verification"}</Button>
       </form>
     </div>
   );

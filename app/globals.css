@@ -341,6 +341,10 @@ html.lenis body {
   border-color: transparent;
   box-shadow: var(--shadow-soft);
 }
+/* panels and forms: keep the border and glow, skip the lift */
+.gs-card-flat:hover {
+  transform: none;
+}
 .gs-card:hover::before,
 .gs-card:hover::after {
   opacity: 1;

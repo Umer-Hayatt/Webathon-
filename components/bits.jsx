@@ -101,3 +101,23 @@ export function Field({ label, children, hint }) {
   );
 }
 
+
+/** Section heading inside a gs-card: brand icon tile, title and optional subtitle. */
+export function CardHead({ icon: Icon, title, sub, tone = "teal", children }) {
+  return (
+    <div className="flex items-start justify-between gap-3">
+      <div className="flex items-center gap-3">
+        {Icon && (
+          <span className={tone === "champagne" ? "grid size-10 shrink-0 place-items-center rounded-xl bg-champagne-soft text-[#8a6d33]" : "grid size-10 shrink-0 place-items-center rounded-xl bg-teal-soft text-teal-deep"}>
+            <Icon className="size-[18px]" />
+          </span>
+        )}
+        <div>
+          <h2 className="font-semibold tracking-tight text-navy">{title}</h2>
+          {sub && <p className="text-sm text-muted-foreground">{sub}</p>}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
