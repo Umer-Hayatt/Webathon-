@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { ArrowRight, Calculator, ShieldCheck, Sparkles, Route, Check, MapPin } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { getSession, homeFor } from "@/lib/auth";
@@ -7,7 +6,6 @@ import { loadClinics } from "@/lib/clinics";
 import { COUNTRIES } from "@/lib/data";
 import { Stars } from "@/components/bits";
 import LandingExperience from "@/components/LandingExperience";
-import { opening } from "@/config/experience";
 import { SiteFooter } from "@/components/site-footer";
 import { DotPattern } from "@/components/backgrounds/dot-pattern";
 import { GridPattern } from "@/components/backgrounds/grid-pattern";
@@ -41,18 +39,14 @@ export default async function Home() {
     if (user) dashboard = { href: homeFor(profile?.role) };
   } catch {}
 
-  // The intro plays once per browser session, and never for signed-in users.
-  const introSeen = (await cookies()).get(opening.seenCookie)?.value === "1";
-  const intro = !introSeen && !dashboard;
 
   return (
-    <LandingExperience intro={intro} dashboard={dashboard}>
+    <LandingExperience dashboard={dashboard}>
       {/* ── How it works ─────────────────────────────────────────── */}
       <section id="how" className="relative overflow-hidden bg-ivory py-24 md:py-32">
         <DotPattern fade="radial" gap={24} size={1.4} />
         <div className="relative mx-auto max-w-6xl px-4">
           <SectionHead
-            eyebrow="How it works"
             title={<>Trust, built in at <Mark>every step.</Mark></>}
             text="From the first price comparison to the last aftercare note, everything you need to decide and feel safe is in one place."
           />
@@ -78,7 +72,6 @@ export default async function Home() {
           <div>
             <SectionHead
               align="left"
-              eyebrow="The honest total"
               title={<>See the whole trip, <Mark>not just the price tag.</Mark></>}
               text="Headline prices hide the flights and the hotel nights. Global Smile adds them up for every clinic, so the saving you see is the saving you get."
             />
@@ -114,7 +107,7 @@ export default async function Home() {
           <DotPattern fade="top" gap={24} size={1.4} opacity={0.7} />
           <div className="relative mx-auto max-w-6xl px-4">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <SectionHead align="left" eyebrow="Verified clinics" title={<>Top-rated by <Mark>real patients.</Mark></>} />
+              <SectionHead align="left" title={<>Top-rated by <Mark>real patients.</Mark></>} />
               <Link href="/clinics" className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-deep hover:underline">
                 See all clinics <ArrowRight className="size-4" />
               </Link>
@@ -151,8 +144,7 @@ export default async function Home() {
           />
           <div className="relative grid items-center gap-10 p-8 md:grid-cols-2 md:p-14">
             <div>
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne">For clinics</span>
-              <h2 className="mt-4 text-3xl font-semibold leading-tight md:text-4xl">Turn international interest into booked cases.</h2>
+              <h2 className="text-3xl font-semibold leading-tight md:text-4xl">Turn international interest into booked cases.</h2>
               <p className="mt-4 leading-relaxed text-on-dark/75">
                 Get in front of patients from the UK, the Gulf, North America and across Pakistan. Manage every case in one
                 pipeline, send aftercare in one click, and build a rating from real, verified patients.
@@ -180,14 +172,11 @@ export default async function Home() {
   );
 }
 
-function SectionHead({ eyebrow, title, text, align = "center" }) {
+function SectionHead({ title, text, align = "center" }) {
   const center = align === "center";
   return (
     <div className={center ? "mx-auto max-w-2xl text-center" : "max-w-xl"}>
-      <span className="inline-flex items-center gap-2 rounded-full border border-teal/20 bg-teal/10 px-3.5 py-1.5 text-xs font-semibold tracking-[0.06em] text-teal-deep">
-        <span className="size-1.5 rounded-full bg-teal" /> {eyebrow}
-      </span>
-      <h2 className="mt-5 text-3xl font-semibold leading-[1.1] text-navy md:text-[44px]">{title}</h2>
+      <h2 className="text-3xl font-semibold leading-[1.1] text-navy md:text-[44px]">{title}</h2>
       {text && <p className="mt-4 text-base leading-relaxed text-muted-foreground md:text-lg">{text}</p>}
     </div>
   );

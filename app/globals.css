@@ -142,11 +142,11 @@
   }
 }
 
-/* ── Landing story (pinned GSAP + Lenis experience) ─────────────────── */
+/* ── Home page (Lenis smooth scroll + custom ScrollRail) ─────────────── */
 
-/* landing page only: the custom ScrollRail replaces the native scrollbar */
+/* home page only: the custom ScrollRail replaces the native scrollbar */
 html.has-story {
-  background: var(--navy-deep);
+  background: var(--ivory);
   scrollbar-width: none;
 }
 html.has-story::-webkit-scrollbar,
@@ -154,12 +154,7 @@ html.has-story body::-webkit-scrollbar {
   display: none;
 }
 html.has-story body {
-  background: var(--navy-deep);
   overflow-x: clip;
-}
-html.is-locked,
-html.is-locked body {
-  overflow: hidden;
 }
 
 /* Lenis */
@@ -172,22 +167,6 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
-}
-
-/* highlighted phrases, animated through --hl (0 → 1) by the timelines */
-em[data-hl] {
-  --hl: 0;
-  font-style: normal;
-  color: color-mix(in oklab, currentColor, var(--hl-color, var(--champagne)) calc(var(--hl) * 100%));
-  background: linear-gradient(var(--hl-color, var(--champagne)), var(--hl-color, var(--champagne))) no-repeat 0 94% /
-    calc(var(--hl) * 100%) max(1px, 0.04em);
-  padding-right: 0.04em;
-}
-
-/* SplitText helpers */
-.word-mask {
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
 }
 
 /* paper grain, barely there */
@@ -275,6 +254,20 @@ em[data-hl] {
   .ill-twinkle,
   .ill-dash,
   .ill-breathe {
+    animation: none;
+  }
+}
+@keyframes ill-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.25; }
+  50% { transform: scale(1.5); opacity: 0.55; }
+}
+.ill-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ill-pulse 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ill-pulse {
     animation: none;
   }
 }

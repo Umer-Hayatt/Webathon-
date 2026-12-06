@@ -12,8 +12,8 @@ import s from './scrollRail.module.css';
  * position; dragging, clicking and the keyboard simply ask Lenis to scroll.
  */
 export default function ScrollRail() {
-  const ready = useFlag('openingDone');
-  const tone = useFlag('tone', 'dark');
+  const ready = useFlag('ready');
+  const tone = 'light'; // the home page is light throughout
   const track = useRef(null);
   const fill = useRef(null);
   const thumb = useRef(null);
