@@ -219,9 +219,9 @@ export default async function ClinicsPage({ searchParams }) {
 function Cost({ icon: Icon, label, value }) {
   return (
     <div className="rounded-2xl border border-navy/8 bg-ivory/80 px-3 py-2.5">
-      <div className="flex items-center gap-1 text-xs text-muted-foreground">
-        {Icon && <Icon className="size-3 text-teal" />}
-        <span className="truncate">{label}</span>
+      <div className="flex items-start gap-1 text-xs text-muted-foreground">
+        {Icon && <Icon className="mt-px size-3 shrink-0 text-teal" />}
+        <span className="leading-tight">{label}</span>
       </div>
       <div className="mt-0.5 font-semibold text-navy">{value}</div>
     </div>

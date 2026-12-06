@@ -39,7 +39,7 @@ export default function Logo({ className = '' }) {
   return (
     <span className={className} style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <LogoMark size={30} />
-      <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, letterSpacing: '-0.03em', lineHeight: 1 }}>
+      <span style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, letterSpacing: '-0.03em', lineHeight: 1, whiteSpace: 'nowrap' }}>
         Global Smile
       </span>
     </span>
