@@ -167,7 +167,6 @@ export const auth = {
     image: images.clinic,
     caption: "Reach patients from abroad, manage every case in one pipeline and send aftercare in one click.",
   },
-  ribbon: ["Transparent pricing", "Verified clinics", "Guided journey", "Personal aftercare"],
   links: [
     { label: "Find a clinic", href: "/clinics" },
     { label: "How it works", href: "/#how" },

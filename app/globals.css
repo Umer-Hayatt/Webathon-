@@ -232,17 +232,6 @@ em[data-hl] {
   animation: auth-kenburns 22s ease-in-out infinite alternate;
   will-change: transform;
 }
-@keyframes auth-marquee {
-  to { transform: translateX(-50%); }
-}
-.auth-marquee {
-  width: max-content;
-  animation: auth-marquee 38s linear infinite;
-}
-.auth-marquee-reverse {
-  animation-direction: reverse;
-  animation-duration: 46s;
-}
 @keyframes auth-arcs {
   to { transform: rotate(360deg); }
 }
@@ -251,7 +240,6 @@ em[data-hl] {
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-kenburns,
-  .auth-marquee,
   .auth-arcs {
     animation: none;
   }
