@@ -235,9 +235,7 @@ export async function patientChat(formData) {
   } else {
     const history = [...(c.chat_messages || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
     // The dentist's own words stay in context even after they scroll out of the last 10 messages.
-    const instructions = history.filter((m) => m.sender === "doctor").slice(-3).map((m) => m.body).join("
----
-");
+    const instructions = history.filter((m) => m.sender === "doctor").slice(-3).map((m) => m.body).join("\n---\n");
     const notes = [...(c.case_events || [])].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => e.note).filter(Boolean).join("; ");
     const r = await aftercareReply({
       treatment: c.treatment, clinicName: c.clinics?.name, doctorName: c.clinics?.doctor_name,
