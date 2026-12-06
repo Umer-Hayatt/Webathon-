@@ -9,7 +9,7 @@ import { MobileNav } from "@/components/mobile-nav";
 
 const NAV = {
   patient: [["/patient", "My treatments"], ["/clinics", "Find a clinic"], ["/smile", "Smile preview"]],
-  doctor: [["/doctor", "Cases"], ["/doctor/clinic", "Clinic profile"]],
+  doctor: [["/doctor", "Cases"], ["/doctor/schedule", "Schedule"], ["/doctor/clinic", "Clinic profile"]],
   admin: [["/admin", "Admin"], ["/clinics", "Clinics"]],
 };
 const PUBLIC_NAV = [["/clinics", "Find a clinic"], ["/smile", "Smile preview"], ["/#how", "How it works"], ["/#for-clinics", "For clinics"]];

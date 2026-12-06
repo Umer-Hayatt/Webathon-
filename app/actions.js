@@ -270,3 +270,19 @@ export async function saveBrief(formData) {
   if (error) back(`/doctor/cases/${id}`, error.message);
   back(`/doctor/cases/${id}`, "The AI assistant is briefed.", "ok");
 }
+
+// ---------- SCHEDULE (doctor) ----------
+export async function toggleBlock(formData) {
+  const { supabase, user, profile } = await getSession();
+  if (profile?.role !== "doctor") redirect("/");
+  const { data: clinic } = await supabase.from("clinics").select("id").eq("owner_id", user.id).single();
+  const startsAt = new Date(String(formData.get("starts_at"))).toISOString();
+  const week = formData.get("week") || "0";
+  if (formData.get("blocked") === "1") {
+    await supabase.from("clinic_blocks").delete().eq("clinic_id", clinic.id).eq("starts_at", startsAt);
+  } else {
+    await supabase.from("clinic_blocks").insert({ clinic_id: clinic.id, starts_at: startsAt });
+  }
+  revalidatePath("/doctor/schedule");
+  redirect(`/doctor/schedule?week=${week}`);
+}

@@ -9,6 +9,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Stars, Flash, Field, inputCls } from "@/components/bits";
 import { bookCase } from "@/app/actions";
 import { buildSlots } from "@/lib/slots";
+import { SlotPicker } from "@/components/slot-picker";
 
 export default async function ClinicPage({ params, searchParams }) {
   const { id } = await params;
@@ -128,6 +129,12 @@ export default async function ClinicPage({ params, searchParams }) {
               </div>
             </div>
           )}
+          {profile?.role !== "patient" && (
+            <div className="mt-5">
+              <div className="mb-2 text-sm font-medium">Free times</div>
+              <SlotPicker days={days} readOnly />
+            </div>
+          )}
           {!user && (
             <Link href={`/login?next=/clinics/${id}`} className={buttonVariants({ className: "mt-5 h-10 w-full" })}>Log in to book</Link>
           )}
@@ -139,16 +146,11 @@ export default async function ClinicPage({ params, searchParams }) {
               <input type="hidden" name="city" value={homeCity} />
               <input type="hidden" name="people" value={people} />
               <input type="hidden" name="stay" value={stay ? 1 : 0} />
-              <Field label="Appointment" hint={earliestMinutes ? `Morning slots hidden so you can arrive from ${homeCity} (~${q.pk.hours} hrs).` : "Times are the clinic's local time."}>
-                <select name="appointment_at" required className={inputCls} defaultValue="">
-                  <option value="" disabled>Pick a free time</option>
-                  {days.map((d) => (
-                    <optgroup key={d.key} label={d.label}>
-                      {d.slots.map((s) => <option key={s.iso} value={s.iso}>{d.label} · {s.label}</option>)}
-                    </optgroup>
-                  ))}
-                </select>
-              </Field>
+              <div>
+                <div className="mb-2 text-sm font-medium">Pick a time</div>
+                <SlotPicker days={days} />
+                {earliestMinutes > 0 && <p className="mt-1 text-xs text-muted-foreground">Early slots are hidden so you can reach {clinic.city} from {homeCity} in time.</p>}
+              </div>
               <Field label="Message to the clinic">
                 <textarea name="note" rows={3} className={`${inputCls} h-auto py-2`} placeholder="Symptoms, preferred travel dates…" />
               </Field>

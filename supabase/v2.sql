@@ -80,3 +80,24 @@ begin
   update public.cases set doctor_brief = coalesce(p_brief, '') where id = p_case;
 end $$;
 grant execute on function public.set_doctor_brief(uuid, text) to authenticated;
+
+-- Doctor blocks a slot (break, leave). Blocked and booked times are both "taken" for patients.
+create table if not exists public.clinic_blocks (
+  id uuid primary key default gen_random_uuid(),
+  clinic_id uuid not null references public.clinics(id) on delete cascade,
+  starts_at timestamptz not null,
+  unique (clinic_id, starts_at)
+);
+alter table public.clinic_blocks enable row level security;
+drop policy if exists "blocks: owner manages" on public.clinic_blocks;
+create policy "blocks: owner manages" on public.clinic_blocks for all
+  using (public.owns_clinic(clinic_id)) with check (public.owns_clinic(clinic_id));
+
+create or replace function public.clinic_taken_slots(p_clinic uuid, p_from timestamptz, p_to timestamptz)
+returns setof timestamptz language sql stable security definer set search_path = public as $$
+  select appointment_at from public.cases
+  where clinic_id = p_clinic and appointment_at >= p_from and appointment_at < p_to and stage <> 'declined'
+  union
+  select starts_at from public.clinic_blocks
+  where clinic_id = p_clinic and starts_at >= p_from and starts_at < p_to;
+$$;
