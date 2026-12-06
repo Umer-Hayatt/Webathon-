@@ -155,22 +155,9 @@ export const nav = {
 
 /* ── Log in / Create account: the animated photo panel ─────────────── */
 export const auth = {
-  login: {
-    image: images.hero,
-    caption: "Pick up where you left off: your quotes, your clinic and every step of your treatment.",
-  },
-  patient: {
-    image: images.consultation,
-    caption: "Compare the true total cost, choose a verified clinic and follow every step of your treatment.",
-  },
-  doctor: {
-    image: images.clinic,
-    caption: "Reach patients from abroad, manage every case in one pipeline and send aftercare in one click.",
-  },
-  links: [
-    { label: "Find a clinic", href: "/clinics" },
-    { label: "How it works", href: "/#how" },
-  ],
+  login: { image: images.hero },
+  patient: { image: images.consultation },
+  doctor: { image: images.clinic },
 };
 
 /** Brand palette (mirrored as CSS variables in globals.css). */
