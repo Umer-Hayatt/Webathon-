@@ -153,6 +153,27 @@ export const nav = {
   dashboardCta: { label: 'My dashboard' },
 };
 
+/* ── Log in / Create account: the animated photo panel ─────────────── */
+export const auth = {
+  login: {
+    image: images.hero,
+    caption: "Pick up where you left off: your quotes, your clinic and every step of your treatment.",
+  },
+  patient: {
+    image: images.consultation,
+    caption: "Compare the true total cost, choose a verified clinic and follow every step of your treatment.",
+  },
+  doctor: {
+    image: images.clinic,
+    caption: "Reach patients from abroad, manage every case in one pipeline and send aftercare in one click.",
+  },
+  ribbon: ["Transparent pricing", "Verified clinics", "Guided journey", "Personal aftercare"],
+  links: [
+    { label: "Find a clinic", href: "/clinics" },
+    { label: "How it works", href: "/#how" },
+  ],
+};
+
 /** Brand palette (mirrored as CSS variables in globals.css). */
 export const palette = {
   ivory: '#f8f4ec',

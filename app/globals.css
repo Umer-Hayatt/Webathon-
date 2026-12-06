@@ -222,3 +222,37 @@ em[data-hl] {
 :focus-visible {
   outline-color: var(--teal);
 }
+
+/* ── Log in / Create account panel ─────────────────────────────────── */
+@keyframes auth-kenburns {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to { transform: scale(1.16) translate3d(-2%, -1.5%, 0); }
+}
+.auth-kenburns {
+  animation: auth-kenburns 22s ease-in-out infinite alternate;
+  will-change: transform;
+}
+@keyframes auth-marquee {
+  to { transform: translateX(-50%); }
+}
+.auth-marquee {
+  width: max-content;
+  animation: auth-marquee 38s linear infinite;
+}
+.auth-marquee-reverse {
+  animation-direction: reverse;
+  animation-duration: 46s;
+}
+@keyframes auth-arcs {
+  to { transform: rotate(360deg); }
+}
+.auth-arcs {
+  animation: auth-arcs 90s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-kenburns,
+  .auth-marquee,
+  .auth-arcs {
+    animation: none;
+  }
+}
