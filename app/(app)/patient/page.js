@@ -14,7 +14,14 @@ export default async function PatientHome() {
   const { data: cases } = await supabase
     .from("cases").select("*, clinics(name, city, country)").order("created_at", { ascending: false });
   const active = cases?.filter((c) => !["completed", "declined"].includes(c.stage)) || [];
-  const saved = cases?.filter((c) => c.stage !== "declined").reduce((s, c) => s + Number(c.savings), 0) || 0;
+  const live = cases?.filter((c) => c.stage !== "declined") || [];
+  const saved = live.reduce((s, c) => s + Number(c.savings), 0);
+  const total = live.reduce((s, c) => s + Number(c.total_cost), 0);
+  const cur = currencyFor(profile.home_country);
+  // Pakistani patients book inside Pakistan: show what they're paying (travel included), not a "saving".
+  const moneyStat = profile.home_country === "Pakistan"
+    ? { label: "Booked total (travel included)", value: money(total, cur) }
+    : { label: "Total saved vs. home", value: saved > 0 ? money(saved, cur) : "No saving yet" };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -24,7 +31,7 @@ export default async function PatientHome() {
       <div className="grid gap-4 md:grid-cols-3">
         <Stat label="Active treatments" value={active.length} icon={ClipboardList} />
         <Stat label="Completed" value={cases?.filter((c) => c.stage === "completed").length || 0} icon={CheckCircle2} i={1} />
-        <Stat label="Total saved vs. home" value={money(saved, currencyFor(profile.home_country))} icon={PiggyBank} i={2} />
+        <Stat label={moneyStat.label} value={moneyStat.value} icon={PiggyBank} i={2} />
       </div>
 
       <h2 className="mt-10 mb-4 text-lg font-semibold">My treatments</h2>
