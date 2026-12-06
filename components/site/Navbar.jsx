@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { nav } from '@/config/experience';
 import { store } from '@/lib/store';
@@ -12,23 +12,15 @@ import n from './navbar.module.css';
 const ease = [0.22, 1, 0.36, 1];
 
 /**
- * Fixed navbar of the landing page. During the story it shows only the logo;
- * once the landing section is reached the full menu
- * animates in. Its colour follows the tone of whatever is behind it, and it
- * gets a solid ivory bar once the page scrolls past the story.
+ * Fixed navbar of the home page. It sits over the hero, then gets a solid
+ * ivory bar once the page scrolls past it.
  *
  * `dashboard` ({ href }) is passed when someone is logged in: the CTA then
  * goes to their dashboard instead of log in / sign up.
  */
 export default function Navbar({ dashboard = null }) {
-  const revealed = useFlag('revealed');
-  const tone = useFlag('tone', 'dark');
-  const solid = useFlag('pastStory');
+  const solid = useFlag('pastHero');
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (!revealed) setOpen(false);
-  }, [revealed]);
 
   const toTop = (e) => {
     e.preventDefault();
@@ -43,18 +35,16 @@ export default function Navbar({ dashboard = null }) {
   return (
     <motion.header
       className={n.nav}
-      data-tone={open || solid ? 'light' : tone}
+      data-tone="light"
       data-solid={solid && !open}
       initial={{ opacity: 0, y: -12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 1, delay: 0.9, ease }}
+      transition={{ duration: 0.8, delay: 0.15, ease }}
     >
-      <a href="#top" className={n.brand} onClick={toTop} aria-label="Global Smile, back to the start">
+      <a href="#top" className={n.brand} onClick={toTop} aria-label="Global Smile, back to the top">
         <Logo />
       </a>
 
-      <AnimatePresence mode="wait" initial={false}>
-        {revealed ? (
           <motion.div
             key="menu"
             className={n.right}
@@ -95,8 +85,6 @@ export default function Navbar({ dashboard = null }) {
               <span />
             </button>
           </motion.div>
-        ) : null}
-      </AnimatePresence>
 
       <AnimatePresence>
         {open && (
