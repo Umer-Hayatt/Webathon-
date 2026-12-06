@@ -85,6 +85,9 @@ export default async function Home() {
             <Link href="/clinics" className={buttonVariants({ size: "lg", className: "mt-8 h-12 px-6 hover:bg-teal-deep" })}>
               Compare clinics <ArrowRight />
             </Link>
+            <Link href="/smile" className="mt-4 flex w-fit items-center gap-1.5 text-sm font-semibold text-teal-deep hover:underline">
+              Check your teeth from a photo <ArrowRight className="size-4" />
+            </Link>
           </div>
           <div className="rounded-[28px] border border-navy/10 bg-ivory p-7 shadow-[var(--shadow-soft)]">
             <div className="flex items-center gap-2 text-sm text-muted-foreground"><MapPin className="size-4 text-teal" /> Dental implant · patient in London</div>

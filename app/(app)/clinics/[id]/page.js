@@ -87,6 +87,9 @@ export default async function ClinicPage({ params, searchParams }) {
 
         <aside className="h-fit rounded-2xl border bg-card p-6 lg:sticky lg:top-24">
           <h2 className="font-semibold">Get your quote & book</h2>
+          <Link href={`/smile?treatment=${encodeURIComponent(treatment)}`} className="mt-1 inline-block text-sm font-medium text-primary hover:underline">
+            Preview this treatment in 3D →
+          </Link>
           <form className="mt-4 grid grid-cols-2 gap-3">
             <Field label="Treatment">
               <select name="treatment" defaultValue={treatment} className={inputCls}>

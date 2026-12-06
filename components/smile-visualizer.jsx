@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { Play, Search } from "lucide-react";
+import { Play, Search, Camera, Loader2 } from "lucide-react";
+import { checkTeethPhoto } from "@/app/smile-actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 
 // What each treatment changes, and how it is explained to the patient.
@@ -256,6 +257,7 @@ export function SmileVisualizer({ initialTreatment = "Full Smile Makeover" }) {
       </div>
 
       <div className="space-y-5 rounded-2xl border bg-card p-6">
+        <PhotoCheck onPick={(t) => { setTreatment(t); setP(0); setTimeout(play, 300); }} />
         <div>
           <div className="mb-2 text-sm font-medium">Treatment</div>
           <div className="flex flex-wrap gap-1.5">
@@ -288,6 +290,93 @@ export function SmileVisualizer({ initialTreatment = "Full Smile Makeover" }) {
         </Link>
         <p className="text-xs text-muted-foreground">An illustration of what the treatment does, not a prediction of your own result.</p>
       </div>
+    </div>
+  );
+}
+
+// Resize in the browser so the upload stays small (~100–200 KB).
+function toJpegB64(file, max = 900) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k);
+      c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function PhotoCheck({ onPick }) {
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const [res, setRes] = useState(null);
+  const [lang, setLang] = useState("en");
+
+  const onFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setBusy(true);
+    setRes(null);
+    try {
+      const dataUrl = await toJpegB64(file);
+      setPreview(dataUrl);
+      const r = await checkTeethPhoto(dataUrl.split(",")[1], lang);
+      setRes(r);
+      if (r.findings?.[0]) onPick(r.findings[0].treatment);
+    } catch {
+      setRes({ error: "That file isn't a photo we can read." });
+    }
+    setBusy(false);
+  };
+
+  const conf = { high: "bg-primary/15 text-primary", medium: "bg-amber-100 text-amber-800", low: "bg-muted text-muted-foreground" };
+
+  return (
+    <div className="rounded-xl border border-dashed p-4">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-sm font-medium">Check my teeth from a photo</div>
+        <select value={lang} onChange={(e) => setLang(e.target.value)} className="rounded-md border bg-background px-1.5 py-0.5 text-xs" aria-label="Answer language">
+          <option value="en">English</option>
+          <option value="ur">اردو</option>
+        </select>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">Smile wide in good light. The photo is checked and not saved.</p>
+      <input ref={input} type="file" accept="image/*" capture="user" className="hidden" onChange={onFile} />
+      <Button type="button" className="mt-3 w-full" disabled={busy} onClick={() => input.current?.click()}>
+        {busy ? <><Loader2 className="animate-spin" /> Checking…</> : <><Camera /> Take or upload a photo</>}
+      </Button>
+
+      {preview && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={preview} alt="Your photo" className="mt-3 h-28 w-full rounded-lg object-cover" />
+      )}
+      {res?.error && <p className="mt-3 text-sm text-destructive">{res.error}</p>}
+      {res?.retake && <p className="mt-3 text-sm">📷 {res.retakeTip || "Please retake the photo: smile wide in good light."}</p>}
+      {res && !res.error && !res.retake && (
+        <div className="mt-3 space-y-2" dir={lang === "ur" ? "rtl" : "ltr"}>
+          {res.findings.length === 0 && <p className="text-sm">No clear problem visible. A dentist check-up is still a good idea.</p>}
+          {res.findings.map((f) => (
+            <button key={f.problem} type="button" onClick={() => onPick(f.treatment)} className="block w-full rounded-lg border p-2 text-start text-sm hover:bg-muted">
+              <div className="flex items-center justify-between gap-2" dir="ltr">
+                <b>{f.problem}</b>
+                <span className={`rounded-full px-2 py-0.5 text-[10px] ${conf[f.confidence] || conf.low}`}>{f.confidence}</span>
+              </div>
+              <div className="text-xs text-muted-foreground">{f.reason}</div>
+              <div className="mt-1 text-xs text-primary" dir="ltr">→ {f.treatment.replace(" (per tooth)", "")}</div>
+            </button>
+          ))}
+          {res.summary && <p className="text-xs text-muted-foreground">{res.summary}</p>}
+          <p className="text-[11px] text-muted-foreground" dir="ltr">AI suggestion, not a diagnosis. A dentist will confirm.</p>
+        </div>
+      )}
     </div>
   );
 }

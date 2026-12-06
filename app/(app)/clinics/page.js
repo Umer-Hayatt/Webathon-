@@ -111,7 +111,8 @@ export default async function ClinicsPage({ searchParams }) {
         )}
         <div className="md:col-span-4 flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            Recommended treatment: <b className="text-foreground">{treatment}</b>
+            Recommended treatment: <b className="text-foreground">{treatment}</b>{" "}
+            (<Link href={`/smile?treatment=${encodeURIComponent(treatment)}`} className="font-medium text-primary hover:underline">See what changes</Link>)
             {homeCost != null && <> · typical price in {home}: <b className="text-foreground">{money(homeCost, cur)}</b></>}
           </p>
           <Button type="submit"><Search /> Compare</Button>

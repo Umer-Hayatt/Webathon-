@@ -8,11 +8,11 @@ import Logo from "@/components/site/Logo";
 import { MobileNav } from "@/components/mobile-nav";
 
 const NAV = {
-  patient: [["/patient", "My treatments"], ["/clinics", "Find a clinic"]],
+  patient: [["/patient", "My treatments"], ["/clinics", "Find a clinic"], ["/smile", "Smile preview"]],
   doctor: [["/doctor", "Cases"], ["/doctor/clinic", "Clinic profile"]],
   admin: [["/admin", "Admin"], ["/clinics", "Clinics"]],
 };
-const PUBLIC_NAV = [["/clinics", "Find a clinic"], ["/#how", "How it works"], ["/#for-clinics", "For clinics"]];
+const PUBLIC_NAV = [["/clinics", "Find a clinic"], ["/smile", "Smile preview"], ["/#how", "How it works"], ["/#for-clinics", "For clinics"]];
 
 export async function SiteHeader() {
   const { user, profile } = await getSession();
