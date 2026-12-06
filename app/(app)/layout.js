@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { CardSpotlight } from "@/components/card-spotlight";
 import { DotPattern } from "@/components/backgrounds/dot-pattern";
 
 export default function AppLayout({ children }) {
@@ -9,6 +10,7 @@ export default function AppLayout({ children }) {
       <SiteHeader />
       <main className="relative flex-1">{children}</main>
       <SiteFooter />
+      <CardSpotlight />
     </div>
   );
 }

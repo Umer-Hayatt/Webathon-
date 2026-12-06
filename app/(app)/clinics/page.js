@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Search, Plane, Hotel, ShieldCheck, Bus, MapPin, Sparkles, AlertTriangle } from "lucide-react";
+import { Search, Plane, Hotel, ShieldCheck, Bus, MapPin, Sparkles, AlertTriangle, ArrowRight, Stethoscope } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { loadClinics } from "@/lib/clinics";
 import { quote, money, currencyFor, rs } from "@/lib/quote";
@@ -12,6 +12,7 @@ import { CONDITIONS, COUNTRY_NAMES, COUNTRIES, TREATMENT_NAMES } from "@/lib/dat
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Stars, PageTitle, Field, inputCls } from "@/components/bits";
 import { cn } from "@/lib/utils";
+import { ClinicMonogram } from "@/components/clinic-monogram";
 
 export default async function ClinicsPage({ searchParams }) {
   const sp = await searchParams;
@@ -137,54 +138,71 @@ export default async function ClinicsPage({ searchParams }) {
         </p>
       )}
 
-      <div className="mt-3 space-y-4">
-        {rows.length === 0 && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No verified clinics match yet.</p>}
+      <div className="mt-3 space-y-5">
+        {rows.length === 0 && <p className="gs-card p-8 text-center text-muted-foreground">No verified clinics match yet.</p>}
         {rows.map((r, i) => {
           const c = r.clinic;
           return (
-            <div key={c.id} className="grid gap-6 rounded-2xl border bg-card p-6 md:grid-cols-[1fr_auto]">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {i === 0 && sort === "savings" && r.savings > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground">Best value</span>}
-                  <span className="text-sm text-muted-foreground">{COUNTRIES[c.country]?.flag} {c.city}, {c.country}</span>
+            <div key={c.id} className="gs-card grid gap-6 p-5 md:grid-cols-[1fr_auto] md:p-6" style={{ "--i": i }}>
+              <span className="gs-card-deco" aria-hidden="true" />
+              <div className="min-w-0">
+                <div className="flex items-start gap-4">
+                  <ClinicMonogram id={c.id} name={c.name} />
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      {i === 0 && sort === "savings" && r.savings > 0 && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-champagne px-2.5 py-0.5 text-xs font-semibold text-navy">
+                          <Sparkles className="size-3" /> Best value
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 text-sm text-muted-foreground">
+                        <MapPin className="size-3.5 text-teal" /> {COUNTRIES[c.country]?.flag} {c.city}, {c.country}
+                      </span>
+                    </div>
+                    <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className="mt-1 block truncate text-xl font-semibold tracking-tight text-navy hover:text-teal-deep">{c.name}</Link>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <Stars value={c.avg_rating} count={c.review_count} />
+                      {c.doctor_name && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Stethoscope className="size-3 text-teal" />{c.doctor_name}</span>}
+                    </div>
+                  </div>
                 </div>
-                <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className="mt-1 block text-lg font-semibold hover:underline">{c.name}</Link>
-                <div className="mt-1"><Stars value={c.avg_rating} count={c.review_count} /></div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {c.hygiene_badges.slice(0, 2).map((b) => (
-                    <span key={b} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"><ShieldCheck className="size-3 text-primary" />{b}</span>
+                <div className="mt-4 flex flex-wrap gap-1.5">
+                  {c.hygiene_badges.slice(0, 3).map((b) => (
+                    <span key={b} className="inline-flex items-center gap-1 rounded-full bg-teal-soft/70 px-2.5 py-1 text-xs font-medium text-teal-deep"><ShieldCheck className="size-3" />{b}</span>
                   ))}
                 </div>
                 {r.pk ? (
                   <>
-                    <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
+                    <p className="mt-4 flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="size-3.5" />
                       {r.pk.km === 0 ? "In your city" : `${r.pk.km} km · ${r.pk.hours} hrs · ${rs(r.pk.fare)} each way`}
                     </p>
-                    <div className="mt-2 grid max-w-lg grid-cols-3 gap-3 text-sm">
-                      <Cost label="Treatment" value={money(r.clinicCost, cur)} />
-                      <Cost label={<><Bus className="inline size-3" /> Travel · {r.pk.visits} trip{r.pk.visits > 1 ? "s" : ""}</>} value={rs(r.pk.travel)} />
-                      <Cost label={<><Hotel className="inline size-3" /> Hotel</>} value={r.pk.nights ? rs(r.pk.hotel) : "None"} />
+                    <div className="mt-2 grid max-w-xl grid-cols-3 gap-2.5 text-sm">
+                      <Cost icon={Stethoscope} label="Treatment" value={money(r.clinicCost, cur)} />
+                      <Cost icon={Bus} label={`Travel · ${r.pk.visits} trip${r.pk.visits > 1 ? "s" : ""}`} value={rs(r.pk.travel)} />
+                      <Cost icon={Hotel} label="Hotel" value={r.pk.nights ? rs(r.pk.hotel) : "None"} />
                     </div>
                   </>
                 ) : (
-                  <div className="mt-4 grid max-w-lg grid-cols-3 gap-3 text-sm">
-                    <Cost label="Treatment" value={money(r.clinicCost, cur)} />
-                    <Cost label={<><Plane className="inline size-3" /> Flight</>} value={money(r.flight, cur)} />
-                    <Cost label={<><Hotel className="inline size-3" /> Hotel · {r.nights} nights</>} value={money(r.hotel, cur)} />
+                  <div className="mt-4 grid max-w-xl grid-cols-3 gap-2.5 text-sm">
+                    <Cost icon={Stethoscope} label="Treatment" value={money(r.clinicCost, cur)} />
+                    <Cost icon={Plane} label="Flight" value={money(r.flight, cur)} />
+                    <Cost icon={Hotel} label={`Hotel · ${r.nights} nights`} value={money(r.hotel, cur)} />
                   </div>
                 )}
               </div>
-              <div className="flex flex-col items-end justify-between gap-3 md:min-w-56">
-                <div className="text-right">
-                  <div className="text-xs text-muted-foreground">Total trip</div>
-                  <div className="text-2xl font-semibold">{money(r.totalCost, cur)}</div>
-                  <div className={cn("text-sm font-medium", r.savings >= 0 ? "text-primary" : "text-destructive")}>
+              <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl bg-navy p-5 text-on-dark md:min-w-60">
+                <span className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full border border-champagne/25" aria-hidden="true" />
+                <span className="pointer-events-none absolute -right-4 -top-4 size-20 rounded-full border border-champagne/20" aria-hidden="true" />
+                <div className="relative">
+                  <div className="text-xs font-semibold uppercase tracking-[0.14em] text-champagne">Total trip</div>
+                  <div className="mt-1 text-3xl font-semibold tracking-tight">{money(r.totalCost, cur)}</div>
+                  <div className={cn("mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold", r.savings >= 0 ? "bg-teal/25 text-teal-soft" : "bg-destructive/25 text-red-100")}>
                     {r.savings >= 0 ? `Save ${money(r.savings, cur)}` : `${money(-r.savings, cur)} more`}
                   </div>
                 </div>
-                <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className={buttonVariants()}>
-                  View & book
+                <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className="relative inline-flex h-11 items-center justify-center gap-2 rounded-full bg-warm-white px-5 text-sm font-semibold text-navy transition hover:bg-champagne-soft">
+                  View & book <ArrowRight className="gs-arrow size-4" />
                 </Link>
               </div>
             </div>
@@ -198,11 +216,14 @@ export default async function ClinicsPage({ searchParams }) {
   );
 }
 
-function Cost({ label, value }) {
+function Cost({ icon: Icon, label, value }) {
   return (
-    <div className="rounded-lg bg-muted/60 px-3 py-2">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="font-medium">{value}</div>
+    <div className="rounded-2xl border border-navy/8 bg-ivory/80 px-3 py-2.5">
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        {Icon && <Icon className="size-3 text-teal" />}
+        <span className="truncate">{label}</span>
+      </div>
+      <div className="mt-0.5 font-semibold text-navy">{value}</div>
     </div>
   );
 }
