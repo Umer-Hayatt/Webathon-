@@ -10,12 +10,10 @@ import { Flash, Timeline, Field, inputCls } from "@/components/bits";
 import { advanceCase, saveBrief } from "@/app/actions";
 import { CareChat } from "@/components/care-chat";
 import { formatAppointment } from "@/lib/slots";
-import { AftercareComposer } from "./aftercare";
 
 const TABS = [
   { key: "overview", label: "Overview" },
-  { key: "chat", label: "Patient chat" },
-  { key: "aftercare", label: "Aftercare" },
+  { key: "chat", label: "Aftercare chat" },
 ];
 
 export default async function DoctorCase({ params, searchParams }) {
@@ -31,8 +29,10 @@ export default async function DoctorCase({ params, searchParams }) {
   const messages = [...c.messages].sort((a, b) => b.created_at.localeCompare(a.created_at));
   const p = c.profiles || {};
   const open = !["completed", "declined"].includes(c.stage);
-  const tab = ["overview", "chat", "aftercare"].includes(sp.tab) ? sp.tab : c.needs_doctor ? "chat" : "overview";
+  const tab = ["overview", "chat"].includes(sp.tab) ? sp.tab : c.needs_doctor ? "chat" : "overview";
   const cur = currencyFor(c.home_country);
+  // Older aftercare messages (sent before the chat existed) show in the same thread.
+  const thread = [...(c.chat_messages || []), ...messages.map((m) => ({ ...m, sender: "doctor" }))];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
@@ -85,7 +85,7 @@ export default async function DoctorCase({ params, searchParams }) {
 
           {tab === "chat" && c.stage !== "declined" && (
             <>
-              <CareChat role="doctor" caseId={c.id} messages={c.chat_messages} needsDoctor={c.needs_doctor} />
+              <CareChat role="doctor" caseId={c.id} messages={thread} needsDoctor={c.needs_doctor} phone={p.phone} canDraft />
               <details className="rounded-2xl border bg-card p-6" open={!c.doctor_brief}>
                 <summary className="flex cursor-pointer select-none items-center gap-2 font-semibold">
                   <Sparkles className="size-4 text-primary" /> {c.doctor_brief ? "AI briefing (saved)" : "Brief the AI first"}
@@ -101,32 +101,6 @@ export default async function DoctorCase({ params, searchParams }) {
             </>
           )}
 
-          {tab === "aftercare" && (
-            <>
-              {AFTERCARE_STAGES.includes(c.stage) ? (
-                <section className="rounded-2xl border bg-card p-6">
-                  <h2 className="flex items-center gap-2 font-semibold"><Sparkles className="size-4 text-primary" /> Aftercare message</h2>
-                  <p className="text-sm text-muted-foreground">AI drafts it from your notes. You edit and send.</p>
-                  <AftercareComposer caseId={c.id} phone={p.phone} />
-                </section>
-              ) : (
-                <p className="rounded-2xl border bg-card p-6 text-sm text-muted-foreground">Aftercare opens once treatment starts.</p>
-              )}
-              {messages.length > 0 && (
-                <section className="rounded-2xl border bg-card p-6">
-                  <h2 className="font-semibold">Sent</h2>
-                  <div className="mt-4 space-y-3">
-                    {messages.map((m) => (
-                      <div key={m.id} className="rounded-xl border bg-muted/40 p-4 text-sm">
-                        <div className="mb-2 text-xs text-muted-foreground">{new Date(m.created_at).toLocaleString("en-GB")} {m.ai_generated && "· AI"}</div>
-                        <p className="whitespace-pre-wrap">{m.body}</p>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </>
-          )}
         </div>
 
         <aside className="space-y-6">

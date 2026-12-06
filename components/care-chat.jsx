@@ -1,8 +1,8 @@
 import { Bot, Stethoscope, User, AlertTriangle, Send, Siren } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { inputCls } from "@/components/bits";
 import { VoiceTextarea } from "@/components/voice-textarea";
-import { patientChat, alertDoctor, doctorChat } from "@/app/actions";
+import { patientChat, alertDoctor } from "@/app/actions";
+import { DoctorReply } from "@/components/doctor-reply";
 import { cn } from "@/lib/utils";
 
 const WHO = {
@@ -12,7 +12,7 @@ const WHO = {
 };
 
 /** Aftercare chat. role = "patient" | "doctor" (whose page this is). */
-export function CareChat({ role, caseId, messages = [], needsDoctor, doctorName }) {
+export function CareChat({ role, caseId, messages = [], needsDoctor, doctorName, phone, canDraft }) {
   const list = [...messages].sort((a, b) => a.created_at.localeCompare(b.created_at));
   return (
     <section id="chat" className="rounded-2xl border bg-card p-6">
@@ -62,16 +62,7 @@ export function CareChat({ role, caseId, messages = [], needsDoctor, doctorName 
           </form>
         </div>
       ) : (
-        <form action={doctorChat} className="mt-4 space-y-2">
-          <input type="hidden" name="case_id" value={caseId} />
-          <textarea name="body" rows={2} placeholder="Reply to the patient…" className={`${inputCls} h-auto py-2`} />
-          <div className="flex items-center justify-between gap-2">
-            {needsDoctor ? (
-              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="resolve" value="1" defaultChecked /> Mark alert as handled</label>
-            ) : <span />}
-            <Button type="submit"><Send /> Send</Button>
-          </div>
-        </form>
+        <DoctorReply caseId={caseId} needsDoctor={needsDoctor} phone={phone} canDraft={canDraft} />
       )}
     </section>
   );

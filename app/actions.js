@@ -180,12 +180,12 @@ export async function sendMessage(formData) {
   const { supabase, user } = await getSession();
   const id = formData.get("case_id");
   const body = String(formData.get("body") || "").trim();
-  if (!body) back(`/doctor/cases/${id}?tab=aftercare`, "Message is empty.");
+  if (!body) back(`/doctor/cases/${id}?tab=chat`, "Message is empty.");
   const { error } = await supabase.from("messages").insert({
     case_id: id, body, created_by: user.id, ai_generated: formData.get("ai") === "1",
   });
   if (error) back(`/doctor/cases/${id}`, error.message);
-  back(`/doctor/cases/${id}?tab=aftercare`, "Aftercare sent to the patient.", "ok");
+  back(`/doctor/cases/${id}?tab=chat`, "Aftercare sent to the patient.", "ok");
 }
 
 export async function submitReview(formData) {

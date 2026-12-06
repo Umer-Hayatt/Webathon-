@@ -44,27 +44,8 @@ export default async function PatientCase({ params, searchParams }) {
           </section>
 
           {c.stage !== "declined" && (
-            <CareChat role="patient" caseId={c.id} messages={c.chat_messages} needsDoctor={c.needs_doctor} doctorName={c.clinics?.doctor_name} />
+            <CareChat role="patient" caseId={c.id} messages={[...(c.chat_messages || []), ...messages.map((m) => ({ ...m, sender: "doctor" }))]} needsDoctor={c.needs_doctor} doctorName={c.clinics?.doctor_name} />
           )}
-
-          <section className="rounded-2xl border bg-card p-6">
-            <h2 className="flex items-center gap-2 font-semibold"><Mail className="size-4" /> Aftercare inbox</h2>
-            {!messages.length && <p className="mt-3 text-sm text-muted-foreground">Your dentist will send aftercare instructions here after treatment.</p>}
-            <div className="mt-4 space-y-4">
-              {messages.map((m) => (
-                <div key={m.id} className="rounded-xl border bg-muted/40 p-4">
-                  <div className="mb-2 flex items-center justify-between text-xs text-muted-foreground">
-                    <span>From {c.clinics.name}</span>
-                    <span className="flex items-center gap-2">
-                      {m.ai_generated && <span className="inline-flex items-center gap-1 text-primary"><Sparkles className="size-3" /> AI-personalised</span>}
-                      {new Date(m.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}
-                    </span>
-                  </div>
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.body}</p>
-                </div>
-              ))}
-            </div>
-          </section>
 
           {c.stage === "completed" && (
             <section className="rounded-2xl border bg-card p-6">
