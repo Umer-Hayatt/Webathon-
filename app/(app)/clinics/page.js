@@ -1,10 +1,13 @@
 import Link from "next/link";
-import { Search, Plane, Hotel, ShieldCheck, Bus, MapPin } from "lucide-react";
+import { Search, Plane, Hotel, ShieldCheck, Bus, MapPin, Sparkles, AlertTriangle } from "lucide-react";
 import { getSession } from "@/lib/auth";
 import { loadClinics } from "@/lib/clinics";
 import { quote, money, currencyFor, rs } from "@/lib/quote";
 import { PK_CITY_NAMES } from "@/lib/pakistan";
 import { LocateButton } from "@/components/locate-button";
+import { VoiceTextarea } from "@/components/voice-textarea";
+import { understandProblem } from "@/lib/ai";
+import { redFlags } from "@/lib/triage";
 import { CONDITIONS, COUNTRY_NAMES, COUNTRIES, TREATMENT_NAMES } from "@/lib/data";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Stars, PageTitle, Field, inputCls } from "@/components/bits";
@@ -13,8 +16,16 @@ import { cn } from "@/lib/utils";
 export default async function ClinicsPage({ searchParams }) {
   const sp = await searchParams;
   const { supabase, profile } = await getSession();
-  const condition = sp.condition || "Missing tooth";
-  const treatment = sp.treatment || CONDITIONS[condition] || "Dental Implant";
+  const problem = String(sp.problem || "").trim();
+  const picked = TREATMENT_NAMES.includes(sp.treatment) ? sp.treatment : "";
+  let understood = null;
+  let treatment = picked;
+  if (!treatment && problem) {
+    understood = await understandProblem(problem, TREATMENT_NAMES);
+    treatment = understood.treatment;
+  }
+  if (!treatment) treatment = CONDITIONS[sp.condition] || "Dental Implant";
+  const flags = redFlags(problem);
   const home = sp.home || profile?.home_country || "United Kingdom";
   const homeCity = sp.city ?? profile?.city ?? "";
   const domesticHome = home === "Pakistan";
@@ -39,13 +50,16 @@ export default async function ClinicsPage({ searchParams }) {
       <PageTitle title="Find the right clinic" subtitle="Tell us what's wrong. We'll compare the full trip cost against getting it done at home." />
 
       <form className="grid gap-4 rounded-2xl border bg-card p-5 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <Field label="What's the problem?">
-            <select name="condition" defaultValue={condition} className={inputCls}>
-              {Object.keys(CONDITIONS).map((c) => <option key={c}>{c}</option>)}
-            </select>
-          </Field>
+        <div className="md:col-span-3">
+          <span className="mb-1.5 block text-sm font-medium">What's the problem? <span className="font-normal text-muted-foreground">Type or speak, in Urdu or English</span></span>
+          <VoiceTextarea name="problem" defaultValue={problem} rows={2} placeholder="e.g. نیچے والے دانت میں بہت درد ہے  ·  daant mein thanda pani lagta hai  ·  my front tooth is broken" />
         </div>
+        <Field label="Treatment">
+          <select name="treatment" defaultValue={picked} className={inputCls}>
+            <option value="">Let AI decide</option>
+            {TREATMENT_NAMES.map((t) => <option key={t}>{t}</option>)}
+          </select>
+        </Field>
         <Field label="I live in">
           <select name="home" defaultValue={home} className={inputCls}>
             {COUNTRY_NAMES.map((c) => <option key={c}>{c}</option>)}
@@ -83,6 +97,18 @@ export default async function ClinicsPage({ searchParams }) {
             {domesticHome && <option value="nearest">Nearest</option>}
           </select>
         </Field>
+        {flags.length > 0 && (
+          <div className="md:col-span-4 flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+            <span><b>This may be urgent ({flags.join(", ")}).</b> Please see the nearest dentist or hospital today. Don&apos;t wait for a long trip.</span>
+          </div>
+        )}
+        {understood?.ai && (
+          <div className="md:col-span-4 flex items-start gap-2 rounded-lg bg-primary/10 p-3 text-sm">
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
+            <span>{understood.summary} <b>Likely treatment: {treatment}.</b> {understood.advice && <span dir="auto" className="block">{understood.advice}</span>}</span>
+          </div>
+        )}
         <div className="md:col-span-4 flex items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
             Recommended treatment: <b className="text-foreground">{treatment}</b>
