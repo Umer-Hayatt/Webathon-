@@ -47,79 +47,97 @@ export default async function ClinicsPage({ searchParams }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <PageTitle title="Find the right clinic" subtitle="Tell us what's wrong. We'll compare the full trip cost against getting it done at home." />
+      <PageTitle title="Find the right clinic" subtitle="Tell us the problem. We show the full cost, travel included." />
 
-      <form className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2 lg:col-span-3">
-          <span className="mb-1.5 block text-sm font-medium">What's the problem? <span className="font-normal text-muted-foreground">Type or speak, in Urdu or English</span></span>
-          <VoiceTextarea name="problem" defaultValue={problem} rows={2} placeholder="e.g. نیچے والے دانت میں بہت درد ہے  ·  daant mein thanda pani lagta hai  ·  my front tooth is broken" />
+      <form className="space-y-5 rounded-2xl border bg-card p-5 md:p-7">
+        <div>
+          <span className="mb-2 block text-base font-semibold">What&apos;s wrong with your teeth?</span>
+          <VoiceTextarea name="problem" defaultValue={problem} rows={2} placeholder="Type, or tap the mic and speak. e.g. daant mein dard hai" />
         </div>
-        <Field label="Treatment">
-          <select name="treatment" defaultValue={picked} className={inputCls}>
-            <option value="">Let AI decide</option>
-            {TREATMENT_NAMES.map((t) => <option key={t}>{t}</option>)}
-          </select>
-        </Field>
-        <Field label="I live in">
-          <select name="home" defaultValue={home} className={inputCls}>
-            {COUNTRY_NAMES.map((c) => <option key={c}>{c}</option>)}
-          </select>
-        </Field>
-        <Field label="City / nearest town" hint={<LocateButton inputId="home-city" />}>
-          <input id="home-city" name="city" list="pk-cities" defaultValue={homeCity} className={inputCls} placeholder="e.g. Jauharabad" />
-          <datalist id="pk-cities">{PK_CITY_NAMES.map((c) => <option key={c} value={c} />)}</datalist>
-        </Field>
-        <Field label="Who is travelling?">
-          <select name="people" defaultValue={people} className={inputCls}>
-            <option value="1">Just me</option>
-            <option value="2">Me + 1 companion</option>
-            <option value="3">Me + 2 companions</option>
-          </select>
-        </Field>
-        <Field label="Need to stay overnight?">
-          <select name="stay" defaultValue={stay ? "1" : "0"} className={inputCls}>
-            <option value="0">No, same-day return</option>
-            <option value="1">Yes, add a hotel night</option>
-          </select>
-        </Field>
-        <Field label="Clinics in">
-          <select name="dest" defaultValue={dest} className={inputCls}>
-            <option value="any">Anywhere</option>
-            <option value="pakistan">Pakistan only</option>
-            <option value="abroad">Outside my country</option>
-          </select>
-        </Field>
-        <Field label="Sort by">
-          <select name="sort" defaultValue={sort} className={inputCls}>
-            <option value="savings">Biggest saving</option>
-            <option value="price">Lowest total</option>
-            <option value="rating">Highest rated</option>
-            {domesticHome && <option value="nearest">Nearest</option>}
-          </select>
-        </Field>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="I live in">
+            <select name="home" defaultValue={home} className={inputCls}>
+              {COUNTRY_NAMES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </Field>
+          <Field label="City or town" hint={<LocateButton inputId="home-city" />}>
+            <input id="home-city" name="city" list="pk-cities" defaultValue={homeCity} className={inputCls} placeholder="e.g. Jauharabad" />
+            <datalist id="pk-cities">{PK_CITY_NAMES.map((c) => <option key={c} value={c} />)}</datalist>
+          </Field>
+          {domesticHome && (
+            <>
+              <Field label="Who is going?">
+                <select name="people" defaultValue={people} className={inputCls}>
+                  <option value="1">Just me</option>
+                  <option value="2">Me + 1 person</option>
+                  <option value="3">Me + 2 people</option>
+                </select>
+              </Field>
+              <Field label="Stay the night?">
+                <select name="stay" defaultValue={stay ? "1" : "0"} className={inputCls}>
+                  <option value="0">No, come back same day</option>
+                  <option value="1">Yes, add a hotel</option>
+                </select>
+              </Field>
+            </>
+          )}
+        </div>
+
+        <details className="rounded-xl bg-muted/40 px-4 py-3 text-sm" open={!!picked}>
+          <summary className="cursor-pointer select-none font-medium text-muted-foreground">More options</summary>
+          <div className="grid gap-4 pt-4 sm:grid-cols-3">
+            <Field label="Treatment">
+              <select name="treatment" defaultValue={picked} className={inputCls}>
+                <option value="">Let AI decide</option>
+                {TREATMENT_NAMES.map((t) => <option key={t}>{t}</option>)}
+              </select>
+            </Field>
+            <Field label="Clinics in">
+              <select name="dest" defaultValue={dest} className={inputCls}>
+                <option value="any">Anywhere</option>
+                <option value="pakistan">Pakistan only</option>
+                <option value="abroad">Abroad</option>
+              </select>
+            </Field>
+            <Field label="Sort by">
+              <select name="sort" defaultValue={sort} className={inputCls}>
+                <option value="savings">Biggest saving</option>
+                <option value="price">Lowest total</option>
+                <option value="rating">Highest rated</option>
+                {domesticHome && <option value="nearest">Nearest</option>}
+              </select>
+            </Field>
+          </div>
+        </details>
+
         {flags.length > 0 && (
-          <div className="sm:col-span-2 lg:col-span-4 flex items-start gap-2 rounded-lg bg-destructive/10 p-3 text-sm text-destructive">
+          <div className="flex items-start gap-2 rounded-xl bg-destructive/10 p-3 text-sm text-destructive">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-            <span><b>This may be urgent ({flags.join(", ")}).</b> Please see the nearest dentist or hospital today. Don&apos;t wait for a long trip.</span>
+            <span><b>This may be urgent.</b> Please see the nearest dentist today.</span>
           </div>
         )}
-        {understood?.ai && (
-          <div className="sm:col-span-2 lg:col-span-4 flex items-start gap-2 rounded-lg bg-primary/10 p-3 text-sm">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-primary" />
-            <span>{understood.summary} <b>Likely treatment: {treatment}.</b> {understood.advice && <span dir="auto" className="block">{understood.advice}</span>}</span>
+
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-5">
+          <div>
+            <div className="text-xs text-muted-foreground">{understood?.ai ? "AI suggests" : "Treatment"}</div>
+            <div className="font-semibold">
+              {treatment}{" "}
+              <Link href={`/smile?treatment=${encodeURIComponent(treatment)}`} className="ml-1 text-sm font-medium text-primary hover:underline">See it in 3D</Link>
+            </div>
+            {understood?.advice && <p dir="auto" className="mt-1 max-w-xl text-sm text-muted-foreground">{understood.advice}</p>}
           </div>
-        )}
-        <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            Recommended treatment: <b className="text-foreground">{treatment}</b>{" "}
-            (<Link href={`/smile?treatment=${encodeURIComponent(treatment)}`} className="font-medium text-primary hover:underline">See what changes</Link>)
-            {homeCost != null && <> · typical price in {home}: <b className="text-foreground">{money(homeCost, cur)}</b></>}
-          </p>
-          <Button type="submit"><Search /> Compare</Button>
+          <Button type="submit" size="lg" className="h-11 px-6"><Search /> Compare clinics</Button>
         </div>
       </form>
 
-      <div className="mt-8 space-y-4">
+      {rows.length > 0 && homeCost != null && (
+        <p className="mt-8 text-sm text-muted-foreground">
+          {rows.length} clinic{rows.length > 1 ? "s" : ""} · average price in {home}: <b className="text-foreground">{money(homeCost, cur)}</b>
+        </p>
+      )}
+
+      <div className="mt-3 space-y-4">
         {rows.length === 0 && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">No verified clinics match yet.</p>}
         {rows.map((r, i) => {
           const c = r.clinic;
@@ -133,7 +151,7 @@ export default async function ClinicsPage({ searchParams }) {
                 <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className="mt-1 block text-lg font-semibold hover:underline">{c.name}</Link>
                 <div className="mt-1"><Stars value={c.avg_rating} count={c.review_count} /></div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  {c.hygiene_badges.slice(0, 4).map((b) => (
+                  {c.hygiene_badges.slice(0, 2).map((b) => (
                     <span key={b} className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-xs"><ShieldCheck className="size-3 text-primary" />{b}</span>
                   ))}
                 </div>
@@ -141,14 +159,13 @@ export default async function ClinicsPage({ searchParams }) {
                   <>
                     <p className="mt-3 flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="size-3.5" />
-                      {r.pk.km === 0 ? "In your city" : `~${r.pk.km} km · ~${r.pk.hours} hrs by road from ${homeCity}`}
+                      {r.pk.km === 0 ? "In your city" : `${r.pk.km} km · ${r.pk.hours} hrs · ${rs(r.pk.fare)} each way`}
                     </p>
                     <div className="mt-2 grid max-w-lg grid-cols-3 gap-3 text-sm">
                       <Cost label="Treatment" value={money(r.clinicCost, cur)} />
-                      <Cost label={<><Bus className="inline size-3" /> Fare · {r.pk.visits} visit{r.pk.visits > 1 ? "s" : ""} × {r.pk.people}</>} value={rs(r.pk.travel)} />
-                      <Cost label={<><Hotel className="inline size-3" /> Stay · {r.pk.nights} night{r.pk.nights === 1 ? "" : "s"}</>} value={rs(r.pk.hotel)} />
+                      <Cost label={<><Bus className="inline size-3" /> Travel · {r.pk.visits} trip{r.pk.visits > 1 ? "s" : ""}</>} value={rs(r.pk.travel)} />
+                      <Cost label={<><Hotel className="inline size-3" /> Hotel</>} value={r.pk.nights ? rs(r.pk.hotel) : "None"} />
                     </div>
-                    <p className="mt-1 text-xs text-muted-foreground">{rs(r.pk.fare)} one-way per person{r.pk.known ? "" : " (approx.)"}</p>
                   </>
                 ) : (
                   <div className="mt-4 grid max-w-lg grid-cols-3 gap-3 text-sm">
@@ -163,7 +180,7 @@ export default async function ClinicsPage({ searchParams }) {
                   <div className="text-xs text-muted-foreground">Total trip</div>
                   <div className="text-2xl font-semibold">{money(r.totalCost, cur)}</div>
                   <div className={cn("text-sm font-medium", r.savings >= 0 ? "text-primary" : "text-destructive")}>
-                    {r.savings >= 0 ? `Save ${money(r.savings, cur)} vs. average (${r.savingsPct}%)` : `${money(-r.savings, cur)} above average`}
+                    {r.savings >= 0 ? `Save ${money(r.savings, cur)}` : `${money(-r.savings, cur)} more`}
                   </div>
                 </div>
                 <Link href={`/clinics/${c.id}?treatment=${encodeURIComponent(treatment)}${trip}`} className={buttonVariants()}>

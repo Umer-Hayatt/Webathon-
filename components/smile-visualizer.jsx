@@ -253,42 +253,35 @@ export function SmileVisualizer({ initialTreatment = "Full Smile Makeover" }) {
       <div className="relative overflow-hidden rounded-2xl border bg-gradient-to-b from-white to-[#eef3f4]">
         <div ref={box} className="h-[460px] w-full cursor-grab active:cursor-grabbing" />
         <span className="absolute left-4 top-4 rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background">{stage}</span>
-        <span className="absolute bottom-3 right-4 text-xs text-muted-foreground">Drag to rotate · scroll to zoom</span>
+        <span className="absolute bottom-3 right-4 text-xs text-muted-foreground">Drag to rotate</span>
+        <span className="absolute bottom-3 left-4 text-[11px] text-muted-foreground">Illustration only, not your result</span>
       </div>
 
-      <div className="space-y-5 rounded-2xl border bg-card p-6">
-        <PhotoCheck onPick={(t) => { setTreatment(t); setP(0); setTimeout(play, 300); }} />
+      <div className="flex flex-col gap-5 rounded-2xl border bg-card p-6">
         <div>
-          <div className="mb-2 text-sm font-medium">Treatment</div>
-          <div className="flex flex-wrap gap-1.5">
-            {VISUAL_NAMES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => { setTreatment(t); setP(0); }}
-                className={`rounded-full border px-3 py-1 text-xs transition ${t === treatment ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}
-              >
-                {t.replace(" (per tooth)", "")}
-              </button>
-            ))}
-          </div>
+          <div className="mb-2 text-sm font-semibold">1. Pick a treatment</div>
+          <select value={treatment} onChange={(e) => { setTreatment(e.target.value); setP(0); }}
+            className="h-10 w-full rounded-lg border bg-background px-3 text-sm" aria-label="Treatment">
+            {VISUAL_NAMES.map((t) => <option key={t} value={t}>{t.replace(" (per tooth)", "")}</option>)}
+          </select>
         </div>
 
         <div>
-          <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>Before</span><span>After</span></div>
-          <input type="range" min={0} max={100} value={Math.round(p * 100)} onChange={(e) => setP(e.target.value / 100)} className="w-full accent-[var(--primary)]" aria-label="Before to after" />
-          <Button type="button" variant="outline" className="mt-3 w-full" onClick={play}><Play /> Play the treatment</Button>
+          <div className="mb-2 text-sm font-semibold">2. See the change</div>
+          <Button type="button" className="w-full" onClick={play}><Play /> Play</Button>
+          <input type="range" min={0} max={100} value={Math.round(p * 100)} onChange={(e) => setP(e.target.value / 100)}
+            className="mt-3 w-full accent-[var(--primary)]" aria-label="Before to after" />
+          <p className="mt-2 text-sm text-muted-foreground">{p < 0.5 ? v.before : v.after}</p>
         </div>
 
-        <div className="space-y-2 text-sm">
-          <p><b>Before:</b> {v.before}</p>
-          <p><b>After:</b> {v.after}</p>
-        </div>
-
-        <Link href={`/clinics?treatment=${encodeURIComponent(treatment)}`} className={buttonVariants({ className: "w-full" })}>
-          <Search /> Find clinics for {treatment.replace(" (per tooth)", "")}
+        <Link href={`/clinics?treatment=${encodeURIComponent(treatment)}`} className={buttonVariants({ variant: "outline", className: "w-full" })}>
+          <Search /> Find clinics
         </Link>
-        <p className="text-xs text-muted-foreground">An illustration of what the treatment does, not a prediction of your own result.</p>
+
+        <details className="rounded-xl bg-muted/40 px-4 py-3">
+          <summary className="cursor-pointer select-none text-sm font-medium">Not sure? Check from a photo</summary>
+          <div className="pt-3"><PhotoCheck onPick={(t) => { setTreatment(t); setP(0); setTimeout(play, 300); }} /></div>
+        </details>
       </div>
     </div>
   );
@@ -340,18 +333,17 @@ function PhotoCheck({ onPick }) {
   const conf = { high: "bg-primary/15 text-primary", medium: "bg-amber-100 text-amber-800", low: "bg-muted text-muted-foreground" };
 
   return (
-    <div className="rounded-xl border border-dashed p-4">
+    <div>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-sm font-medium">Check my teeth from a photo</div>
+        <div className="text-xs text-muted-foreground">Smile wide, good light. Not saved.</div>
         <select value={lang} onChange={(e) => setLang(e.target.value)} className="rounded-md border bg-background px-1.5 py-0.5 text-xs" aria-label="Answer language">
           <option value="en">English</option>
           <option value="ur">اردو</option>
         </select>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Smile wide in good light. The photo is checked and not saved.</p>
       <input ref={input} type="file" accept="image/*" capture="user" className="hidden" onChange={onFile} />
       <Button type="button" className="mt-3 w-full" disabled={busy} onClick={() => input.current?.click()}>
-        {busy ? <><Loader2 className="animate-spin" /> Checking…</> : <><Camera /> Take or upload a photo</>}
+        {busy ? <><Loader2 className="animate-spin" /> Checking…</> : <><Camera /> Add a photo</>}
       </Button>
 
       {preview && (
