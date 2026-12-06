@@ -172,6 +172,8 @@ export async function generateAftercare(caseId) {
     homeCountry: c.home_country,
     stage: c.stage,
     notes,
+    brief: c.doctor_brief,
+    bookingNote: c.note,
   });
   return { text, ai };
 }
@@ -221,7 +223,7 @@ export async function patientChat(formData) {
   const body = String(formData.get("body") || "").trim().slice(0, 2000);
   if (!user || !body) redirect(chatPath("patient", id));
   const { data: c } = await supabase
-    .from("cases").select("*, clinics(name, doctor_name), chat_messages(sender, body, created_at)").eq("id", id).single();
+    .from("cases").select("*, clinics(name, doctor_name), chat_messages(sender, body, created_at), case_events(note, created_at)").eq("id", id).single();
   if (!c || c.patient_id !== user.id) redirect("/patient");
 
   const flags = redFlags(body);
@@ -232,9 +234,14 @@ export async function patientChat(formData) {
     reply = `⚠️ ${flags.join(", ")}: this needs your dentist, so I have alerted ${c.clinics?.doctor_name || "the clinic"} right now.\nآپ کے ڈاکٹر کو فوراً اطلاع دے دی گئی ہے۔\nIf you have trouble breathing or swallowing, or a high fever, go to the nearest hospital emergency now.`;
   } else {
     const history = [...(c.chat_messages || [])].sort((a, b) => a.created_at.localeCompare(b.created_at));
+    // The dentist's own words stay in context even after they scroll out of the last 10 messages.
+    const instructions = history.filter((m) => m.sender === "doctor").slice(-3).map((m) => m.body).join("
+---
+");
+    const notes = [...(c.case_events || [])].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => e.note).filter(Boolean).join("; ");
     const r = await aftercareReply({
       treatment: c.treatment, clinicName: c.clinics?.name, doctorName: c.clinics?.doctor_name,
-      brief: c.doctor_brief, stage: c.stage, history, message: body,
+      brief: c.doctor_brief, notes, bookingNote: c.note, instructions, stage: c.stage, history, message: body,
     });
     reply = r.text;
     escalate = r.escalate;
