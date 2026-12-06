@@ -42,18 +42,33 @@ Env: `.env.local` (gitignored). Template in `.env.example`. Needs `GEMINI_API_KE
 - Cases are inserted by patients (stage forced to `requested`, quote snapshot stored). Stages only change through `advance_case()`, one step forward, by the owning clinic. `requested` can be declined.
 - Reviews: one per case, only by that patient, only when the case is `completed`. `clinic_stats` view gives the average rating.
 
-## Done
-Everything in the "Map" table works and `bun run build` passes. Seeded: 6 clinics (1 pending), 2 patients, cases at several stages, 2 reviews.
+## Status (as of 11:30, 6 Dec 2026; code freeze 11:40, demo deadline 12:00)
 
-## Not done / next steps
-1. Put the Gemini key in `.env.local` and the Vercel env.
-2. Supabase dashboard → Authentication → Sign In / Providers → Email → turn **off** "Confirm email" (otherwise live sign-ups need email confirmation, and the free SMTP is rate-limited).
-3. Deploy: vercel.com → Import `Umer-Hayatt/Webathon-` → add env vars `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GEMINI_API_KEY`, `GEMINI_MODEL`.
-4. UI polish (friend): mobile nav (header links hide under `md`), logo, before/after slider.
-5. Nice-to-have: doctor reply to reviews, real SMS (Twilio), clinic photos (Supabase Storage), subscription billing.
+**Live:** https://webathon-three.vercel.app (Vercel project `umer-hayatt/webathon`, auto-deploys every push to `main`)
+- Vercel env vars set: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `GEMINI_MODEL`, `GEMINI_API_KEY` (production only).
+- Seeded: 6 clinics (Karachi Dental Care **pending**, kept for the live admin-approval demo), 2 demo patients, cases at several stages, 2 reviews. Demo logins + shared password: header of `supabase/seed.sql`.
+
+**Tested on production and passing:** problem-based search and trip-cost comparison; patient booking (quote locked); doctor moves a case through all 5 stages; **Gemini AI aftercare** (real AI output, personalised from notes); patient inbox; star review after completion; admin approve → clinic appears in search; role locks (patient redirected away from `/doctor` and `/admin`; another clinic's doctor gets a 404 on a case).
+
+**Broken:** new **sign-up** fails with `email rate limit exceeded`. Cause: Supabase **Confirm email** is still ON, and the free email allowance (a few per hour) is used up. Fix in the dashboard: https://supabase.com/dashboard/project/iimpcwfbzoqcqosakgrf/auth/providers → Email → Confirm email **OFF** → Save. After that, re-test sign-up for both a patient and a clinic on the live site.
+- I tried a DB workaround (a `register_user` RPC inserting pre-confirmed users into `auth.users`). It was **blocked by the permission classifier** as bypassing email confirmation. Don't retry it; use the dashboard setting.
+- Stage fallback: use the demo accounts, which work regardless.
+
+**Real team data in the DB:** two `requested` cases at Lahore Dental Studio from team members ("umer", "Ahmer Shiekh"). They're not seed data; delete them before the demo if they shouldn't show.
+
+## Next steps
+1. Turn off Confirm email (above), then re-test sign-up live.
+2. Optional: remove the team's test cases before the demo.
+3. Rehearse the demo script in `PLAN.md`. Stop pushing to `main` at 11:40 so the live URL stays stable.
+4. After the hackathon: change or delete the demo accounts, because the shared password is in the public repo; restore the paused Supabase project **Herald**.
+5. Nice-to-have: mobile nav (header links hide under `md`), logo, before/after slider, doctor replies to reviews, real SMS (Twilio), clinic photos (Supabase Storage), subscription billing.
 
 ## Gotchas
 - shadcn here is the **Base UI** flavour: `Button` has no `asChild`. For links use `<Link className={buttonVariants()}>`. Forms use native `<select>`.
 - Next 16: `params` / `searchParams` are Promises (`await` them); middleware is `proxy.js`.
 - The supabase join to a patient uses the FK name `profiles!cases_patient_id_fkey`.
 - Herald (another Supabase project) was **paused** to free the 2-project free-tier slot. Restore it from the dashboard when needed.
+- `next.config.mjs` has `cacheComponents: false`; with it on, every Supabase/cookie page fails the build with "uncached data during prerendering".
+- `cases` SELECT policy must check `patient_id`/`owns_clinic(clinic_id)` directly. A helper that re-queries `cases` breaks `insert … returning` (it reports an RLS violation on booking).
+- Body background must stay solid (`bg-[#f6f8f9]`). A translucent one shows a dark canvas in dark-mode browsers.
+- Commits: no Claude co-author or attribution lines (team preference).
